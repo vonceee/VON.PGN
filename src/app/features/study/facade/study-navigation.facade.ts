@@ -278,6 +278,7 @@ export class StudyNavigationFacade {
   });
 
   isOwner = this.studyService.isOwner;
+  isLecture = computed(() => this.study()?.category === 'lecture');
 
   canEdit = computed(() => {
     if (this.studyService.isClassActive()) {
@@ -691,6 +692,7 @@ export class StudyNavigationFacade {
   }
 
   onNavigateToPly(ply: number) {
+    if (this.isLecture() && !this.isOwner()) return;
     if (this.studyService.isClassActive() && this.studyService.hasJoinedClass() && !this.studyService.hasBoardControl()) return;
     if (ply <= this.initialPly()) {
       this.updateCurrentPosition(null);
@@ -722,6 +724,7 @@ export class StudyNavigationFacade {
   }
 
   onPrevMove() {
+    if (this.isLecture() && !this.isOwner()) return;
     if (this.studyService.isClassActive() && this.studyService.hasJoinedClass() && !this.studyService.hasBoardControl()) return;
 
     const context = findNodeContext(this.moveTree(), this.currentFen());
@@ -744,6 +747,7 @@ export class StudyNavigationFacade {
   }
 
   onNextMove() {
+    if (this.isLecture() && !this.isOwner()) return;
     if (this.studyService.isClassActive() && this.studyService.hasJoinedClass() && !this.studyService.hasBoardControl()) return;
 
     const tree = this.moveTree();
@@ -878,10 +882,11 @@ export class StudyNavigationFacade {
       // Clear remote shapes since user's local drawing is now authoritative
       this.remoteShapes.set([]);
 
-      // Save draft to localStorage for instant reload resilience
+      // Save draft to localStorage for instant reload resilience (disabled for lecture non-owners)
       const s = this.study();
       const c = this.currentChapter();
-      if (s && c && typeof window !== 'undefined' && window.localStorage) {
+      const isLectureNonOwner = s?.category === 'lecture' && !this.isOwner();
+      if (s && c && !isLectureNonOwner && typeof window !== 'undefined' && window.localStorage) {
         try {
           const draftKey = `study_chapter_draft_${s.id}_${c.id}`;
           window.localStorage.setItem(

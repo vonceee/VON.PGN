@@ -34,6 +34,7 @@ export class ChaptersListComponent {
   currentChapter = input.required<StudyChapter | null>();
   canEdit = input.required<boolean>();
   isExportAllowed = input<boolean>(true);
+  isOwner = input<boolean>(false);
 
   // Outputs
   chapterSelected = output<StudyChapter>();

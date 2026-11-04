@@ -73,6 +73,7 @@ export class StudyFacade {
   lastMoveSquares = this.nav.lastMoveSquares;
   activeGlyphs = this.nav.activeGlyphs;
   isOwner = this.nav.isOwner;
+  isLecture = this.nav.isLecture;
   canEdit = this.nav.canEdit;
   isExportAllowed = this.studyService.isExportAllowed;
   boardInteractive = this.nav.boardInteractive;

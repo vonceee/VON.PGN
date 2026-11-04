@@ -583,6 +583,11 @@ export class StudyService {
       clientGeneratedId
     };
 
+    // In Lecture studies, non-owners broadcast moves in real time over WebSocket but NEVER save them to the DB
+    if (study.category === 'lecture' && !this.isOwner()) {
+      return of(null);
+    }
+
     if (immediate) {
       this.pendingSavePayload = null;
       this.isSavingHttp = true;

@@ -56,19 +56,6 @@ import { ChessWebGLSceneComponent } from '../chess-webgl-scene/chess-webgl-scene
             class="inline-flex items-center justify-center px-4.5 py-2 rounded-full bg-slate-950 text-white font-medium text-sm/6 hover:bg-slate-800 active:scale-95 transition-all cursor-pointer shadow-xs">
             <span>Get started</span>
           </button>
-
-          <a routerLink="/study"
-            class="flex items-center justify-between gap-3 rounded-full px-4 py-2 text-left text-sm/6 text-slate-500 bg-white/80 backdrop-blur-sm border border-slate-200/90 shadow-2xs hover:border-slate-300 hover:text-slate-800 w-full sm:w-72 md:w-80 transition-all cursor-pointer">
-            <div class="flex items-center gap-2">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"
-                class="size-4 text-slate-400 shrink-0">
-                <path fill-rule="evenodd"
-                  d="M9.965 11.026a5 5 0 1 1 1.06-1.06l2.755 2.754a.75.75 0 1 1-1.06 1.06l-2.755-2.754ZM10.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z"
-                  clip-rule="evenodd" />
-              </svg>
-              <span class="font-normal text-slate-500">Explore studies</span>
-            </div>
-          </a>
         </div>
       </div>
     </section>

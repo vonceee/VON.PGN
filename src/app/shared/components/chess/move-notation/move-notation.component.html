@@ -63,19 +63,21 @@
                 <span class="inline-flex items-center gap-1">
                   {{ node.san }}
                   @for (sg of getSecondaryGlyphs(node.glyphs); track sg.symbol) {
-                    <span class="text-xs text-gray-400 font-medium ml-0.5" [title]="sg.name">{{ sg.symbol }}</span>
+                  <span class="text-xs text-gray-400 font-medium ml-0.5" [title]="sg.name">{{ sg.symbol }}</span>
                   }
                 </span>
                 <span class="inline-flex items-center gap-1.5">
-                  @if ((node.comments && node.comments.length > 0) || (node.preComments && node.preComments.length > 0)) {
+                  @if ((node.comments && node.comments.length > 0) || (node.preComments && node.preComments.length > 0))
+                  {
                   <span
                     [class]="'w-1.5 h-1.5 rounded-full shrink-0 ' + (currentFen() === node.fen ? 'bg-white/80' : 'bg-blue-600/70')"
                     title="Has annotation"></span>
                   }
                   @if (qualityGlyph) {
-                    <span class="notation-glyph-badge" [class]="'glyph-' + qualityGlyph.class" [title]="qualityGlyph.name">
-                      {{ qualityGlyph.symbol }}
-                    </span>
+                  <span class="notation-glyph-badge" [class]="'glyph-' + qualityGlyph.class"
+                    [title]="qualityGlyph.name">
+                    {{ qualityGlyph.symbol }}
+                  </span>
                   }
                 </span>
               </span>
@@ -102,19 +104,21 @@
                 <span class="inline-flex items-center gap-1">
                   {{ node.san }}
                   @for (sg of getSecondaryGlyphs(node.glyphs); track sg.symbol) {
-                    <span class="text-xs text-gray-400 font-medium ml-0.5" [title]="sg.name">{{ sg.symbol }}</span>
+                  <span class="text-xs text-gray-400 font-medium ml-0.5" [title]="sg.name">{{ sg.symbol }}</span>
                   }
                 </span>
                 <span class="inline-flex items-center gap-1.5">
-                  @if ((node.comments && node.comments.length > 0) || (node.preComments && node.preComments.length > 0)) {
+                  @if ((node.comments && node.comments.length > 0) || (node.preComments && node.preComments.length > 0))
+                  {
                   <span
                     [class]="'w-1.5 h-1.5 rounded-full shrink-0 ' + (currentFen() === node.fen ? 'bg-white/80' : 'bg-blue-600/70')"
                     title="Has annotation"></span>
                   }
                   @if (qualityGlyph) {
-                    <span class="notation-glyph-badge" [class]="'glyph-' + qualityGlyph.class" [title]="qualityGlyph.name">
-                      {{ qualityGlyph.symbol }}
-                    </span>
+                  <span class="notation-glyph-badge" [class]="'glyph-' + qualityGlyph.class"
+                    [title]="qualityGlyph.name">
+                    {{ qualityGlyph.symbol }}
+                  </span>
                   }
                 </span>
               </span>
@@ -131,11 +135,11 @@
         <!-- White Move Details -->
         @if (turn.white; as node) {
         @if (node.variations && node.variations.length > 0) {
-        <div class="pl-4 pr-4 py-1 flex flex-col gap-1 bg-slate-200/20 mx-2 my-0.5">
+        <div class="pl-4 pr-4 py-1 flex flex-col gap-1 mx-2 my-0.5">
           <!-- Variations -->
           <div class="variation-tree-block flex flex-col gap-1 w-full text-xs text-gray-500/80 py-0.5">
             @for (variation of node.variations; track $index) {
-            <div class="variation-branch-item relative pl-5 py-1 flex flex-wrap items-baseline">
+            <div class="variation-branch-item relative pl-5 flex flex-wrap items-baseline">
               <ng-container
                 *ngTemplateOutlet="renderNodes; context: { nodes: variation, isMainline: false }"></ng-container>
             </div>
@@ -152,7 +156,7 @@
           <!-- Variations -->
           <div class="variation-tree-block flex flex-col gap-1 w-full text-xs text-gray-500/80 py-0.5">
             @for (variation of node.variations; track $index) {
-            <div class="variation-branch-item relative pl-5 py-1 flex flex-wrap items-baseline">
+            <div class="variation-branch-item relative pl-5 flex flex-wrap items-baseline">
               <ng-container
                 *ngTemplateOutlet="renderNodes; context: { nodes: variation, isMainline: false }"></ng-container>
             </div>
@@ -197,15 +201,15 @@
     @for (node of nodes; track node.fen; let i = $index; let $firstNode = $first) {
     <!-- Pre-Move Comment Hidden (Option A) -->
 
-    <span class="inline-block whitespace-nowrap mr-1">
+    <span class="inline-block whitespace-nowrap">
       <!-- Move Number -->
       @if (node.ply % 2 !== 0) {
-      <span class="text-xs select-none text-gray-500 mr-0.5 ml-0.5" [class.text-base]="isMainline"
-        [class.text-sm/6]="!isMainline">{{ (node.ply + 1) / 2 }}.</span>
+      <span class="text-xs select-none text-gray-500" [class.text-base]="isMainline" [class.text-sm]="!isMainline">{{
+        (node.ply + 1) / 2 }}.</span>
       } @else if ($firstNode || (i > 0 && ((nodes[i-1].comments && nodes[i-1].comments.length > 0) || (activeLayout()
       === 'tree' && nodes[i-1].variations && nodes[i-1].variations.length > 0)))) {
-      <span class="text-xs select-none text-gray-500 mr-0.5 ml-0.5" [class.text-base]="isMainline"
-        [class.text-sm/6]="!isMainline">{{ node.ply / 2 }}...</span>
+      <span class="text-xs select-none text-gray-500" [class.text-base]="isMainline" [class.text-sm]="!isMainline">{{
+        node.ply / 2 }}...</span>
       }
 
       <!-- Move Button -->
@@ -220,16 +224,19 @@
           " [class.px-1]="true" [class.py-0.5]="true" [class.text-sm/6]="!isMainline"
         class="text-left hover:cursor-pointer select-none active-move-target rounded transition-all duration-200">
         <span class="inline-flex items-center">
-          <span [class]="!isMainline && qualityGlyph && !isCurrentMove ? ('font-medium glyph-text-' + qualityGlyph.class) : ''">
-            {{ node.san }}@if (!isMainline && qualityGlyph) {<span class="font-bold ml-px" [class]="'glyph-text-' + qualityGlyph.class" [title]="qualityGlyph.name">{{ qualityGlyph.symbol }}</span>}
+          <span
+            [class]="!isMainline && qualityGlyph && !isCurrentMove ? ('font-medium glyph-text-' + qualityGlyph.class) : ''">
+            {{ node.san }}@if (!isMainline && qualityGlyph) {<span class="font-bold ml-px"
+              [class]="'glyph-text-' + qualityGlyph.class" [title]="qualityGlyph.name">{{ qualityGlyph.symbol }}</span>}
           </span>
           @for (sg of getSecondaryGlyphs(node.glyphs); track sg.symbol) {
-            <span class="text-[10px] text-gray-400 font-medium ml-1" [title]="sg.name">{{ sg.symbol }}</span>
+          <span class="text-[10px] text-gray-400 font-medium ml-1" [title]="sg.name">{{ sg.symbol }}</span>
           }
           @if (isMainline && qualityGlyph) {
-            <span class="notation-glyph-badge text-[10px] h-4 min-w-4 px-1 ml-1" [class]="'glyph-' + qualityGlyph.class" [title]="qualityGlyph.name">
-              {{ qualityGlyph.symbol }}
-            </span>
+          <span class="notation-glyph-badge text-[10px] h-4 min-w-4 px-1 ml-1" [class]="'glyph-' + qualityGlyph.class"
+            [title]="qualityGlyph.name">
+            {{ qualityGlyph.symbol }}
+          </span>
           }
           @if ((node.comments && node.comments.length > 0) || (node.preComments && node.preComments.length > 0)) {
           <span
@@ -245,7 +252,7 @@
     @if (activeLayout() === 'tree' || activeLayout() === 'grid') {
     <div class="variation-tree-block w-full flex flex-col gap-1 pl-4 my-2 relative">
       @for (variation of node.variations; track $index) {
-      <div class="variation-branch-item relative pl-5 py-1 flex flex-wrap items-baseline">
+      <div class="variation-branch-item relative pl-5 flex flex-wrap items-baseline">
         <ng-container *ngTemplateOutlet="
                         renderNodes;
                         context: { nodes: variation, isMainline: false }

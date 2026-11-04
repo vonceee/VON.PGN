@@ -68,6 +68,7 @@ export class StudyListComponent implements OnInit {
       case 'opening_repertoire': return 'heroBookOpen';
       case 'middlegame': return 'heroPuzzlePiece';
       case 'endgame': return 'heroTrophy';
+      case 'lecture': return 'heroAcademicCap';
       default: return 'heroAcademicCap';
     }
   }
@@ -77,6 +78,7 @@ export class StudyListComponent implements OnInit {
       case 'opening_repertoire': return 'Opening';
       case 'middlegame': return 'Middlegame';
       case 'endgame': return 'Endgame';
+      case 'lecture': return 'Lecture';
       default: return 'Study';
     }
   }
@@ -88,14 +90,15 @@ export class StudyListComponent implements OnInit {
   isLoading = signal(false);
   searchQuery = signal('');
   sortBy = signal<'last_updated' | 'alphabetical'>('last_updated');
-  categoryFilter = signal<'all' | 'general' | 'opening_repertoire' | 'middlegame' | 'endgame'>('all');
+  categoryFilter = signal<'all' | 'general' | 'opening_repertoire' | 'middlegame' | 'endgame' | 'lecture'>('all');
 
-  readonly categoryOptions: SelectItem<'all' | 'general' | 'opening_repertoire' | 'middlegame' | 'endgame'>[] = [
+  readonly categoryOptions: SelectItem<'all' | 'general' | 'opening_repertoire' | 'middlegame' | 'endgame' | 'lecture'>[] = [
     { label: 'All categories', value: 'all' },
     { label: 'General study', value: 'general' },
     { label: 'Opening repertoire', value: 'opening_repertoire' },
     { label: 'Middlegame', value: 'middlegame' },
     { label: 'Endgame', value: 'endgame' },
+    { label: 'Lecture', value: 'lecture' },
   ];
 
 
@@ -144,7 +147,7 @@ export class StudyListComponent implements OnInit {
   ngOnInit() {
     this.route.queryParams.subscribe(params => {
       const category = params['category'];
-      if (category === 'opening_repertoire' || category === 'general' || category === 'middlegame' || category === 'endgame') {
+      if (category === 'opening_repertoire' || category === 'general' || category === 'middlegame' || category === 'endgame' || category === 'lecture') {
         this.categoryFilter.set(category);
       }
       const tab = params['tab'];

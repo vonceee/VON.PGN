@@ -17,6 +17,7 @@ import { CommonModule, isPlatformBrowser, Location } from '@angular/common';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import {
   heroQueueList,
+  heroAcademicCap,
   heroInformationCircle,
   heroTag,
   heroBookOpen,
@@ -61,6 +62,8 @@ import { LayoutService } from '../../core/services/layout.service';
 import { StudyShortcutsService } from './services/study-shortcuts.service';
 import { StudyFacade } from './facade/study.facade';
 import { WebrtcService } from './services/webrtc.service';
+import { AuthService } from '../../core/services/auth.service';
+import { ToastService } from '../../core/services/toast.service';
 import { StudyAnalysisComponent } from './study-analysis/study-analysis.component';
 import { BoardEditorComponent } from '../../shared/components/chess/board-editor/board-editor.component';
 import { SelectComponent, SelectItem } from '@shared/ui';
@@ -89,6 +92,7 @@ import { SelectComponent, SelectItem } from '@shared/ui';
     StudyFacade,
     StudyShortcutsService,
     provideIcons({
+      heroAcademicCap,
       heroQueueList,
       heroInformationCircle,
       heroTag,
@@ -162,12 +166,18 @@ export class StudyComponent implements OnInit, OnDestroy {
   private dialog = inject(Dialog);
   private layoutService = inject(LayoutService);
   private shortcutsService = inject(StudyShortcutsService);
+  private authService = inject(AuthService);
+  private toastService = inject(ToastService);
 
   @ViewChild('board') board!: ChessBoardComponent;
   @ViewChild(StudySidebarComponent) sidebar?: StudySidebarComponent;
   @ViewChild('rightEditor') rightEditor?: BoardEditorComponent;
 
   toggleVoiceCall() {
+    if (!this.authService.currentUser()) {
+      this.toastService.error('Please log in to join voice calls.');
+      return;
+    }
     if (this.webrtc.isCallActive()) {
       this.webrtc.leaveCall();
     } else {
@@ -254,7 +264,7 @@ export class StudyComponent implements OnInit, OnDestroy {
       }
       return 340 + 380 + gutterAndBreathingSpace;
     } else {
-      return 32; // Mobile padding
+      return 0; // Mobile: 0 margin/padding around board
     }
   });
 
@@ -266,7 +276,7 @@ export class StudyComponent implements OnInit, OnDestroy {
     const width = this.windowWidth();
     const height = this.windowHeight();
     if (this.isMobileLayout()) {
-      return Math.max(260, Math.min(width - 32, 600));
+      return width;
     }
     const maxHeight = height - 120;
     const otherWidth = this.otherColumnsWidth();
@@ -426,6 +436,7 @@ export class StudyComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.shortcutsService.unregister();
     this.facade.cleanup();
     this.layoutService.setFluid(false);
   }

@@ -166,7 +166,6 @@ export const routes: Routes = [
         path: 'study/:id',
         loadComponent: () =>
           import('./features/study/study.component').then((m) => m.StudyComponent),
-        canActivate: [authGuard],
         title: 'Study',
         data: { description: 'Collaborate on chess analysis in real-time.' },
         resolve: { seo: seoResolver },

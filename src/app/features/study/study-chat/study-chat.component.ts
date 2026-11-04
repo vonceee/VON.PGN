@@ -3,6 +3,7 @@ import {
   OnInit,
   inject,
   signal,
+  computed,
   effect,
   ViewChild,
   ElementRef,
@@ -10,6 +11,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { StudyService } from '../services/study.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -24,7 +26,7 @@ export interface ChatMessage {
 @Component({
   selector: 'app-study-chat',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './study-chat.component.html',
   styles: [`
     :host {
@@ -47,6 +49,7 @@ export class StudyChatComponent implements OnInit {
   isLoadingHistory = signal(false);
   newMessage = signal('');
   currentUserId = signal<string | null>(null);
+  isLoggedIn = computed(() => !!this.authService.currentUser());
 
   constructor() {
     // Auto-update current user ID
@@ -54,6 +57,8 @@ export class StudyChatComponent implements OnInit {
       const user = this.authService.currentUser();
       if (user) {
         this.currentUserId.set(String(user.uid || user.id));
+      } else {
+        this.currentUserId.set(null);
       }
     });
 
@@ -97,6 +102,7 @@ export class StudyChatComponent implements OnInit {
   }
 
   sendMessage() {
+    if (!this.isLoggedIn()) return;
     const text = this.newMessage().trim();
     if (!text) return;
 

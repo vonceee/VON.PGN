@@ -15,7 +15,7 @@ export class CreateStudyDialogComponent {
 
   name = signal('');
   visibility = signal<'public' | 'private' | 'unlisted'>('public');
-  category = signal<'general' | 'opening_repertoire' | 'middlegame' | 'endgame'>('general');
+  category = signal<'general' | 'opening_repertoire' | 'middlegame' | 'endgame' | 'lecture'>('general');
   orientation = signal<'white' | 'black'>('white');
 
   readonly visibilityOptions: SelectItem<'public' | 'private' | 'unlisted'>[] = [
@@ -24,11 +24,12 @@ export class CreateStudyDialogComponent {
     { label: 'Private (Only me)', value: 'private' },
   ];
 
-  readonly categoryOptions: SelectItem<'general' | 'opening_repertoire' | 'middlegame' | 'endgame'>[] = [
+  readonly categoryOptions: SelectItem<'general' | 'opening_repertoire' | 'middlegame' | 'endgame' | 'lecture'>[] = [
     { label: 'General study', value: 'general' },
     { label: 'Opening repertoire', value: 'opening_repertoire' },
     { label: 'Middlegame', value: 'middlegame' },
     { label: 'Endgame', value: 'endgame' },
+    { label: 'Lecture', value: 'lecture' },
   ];
 
   readonly orientationOptions: SelectItem<'white' | 'black'>[] = [

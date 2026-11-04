@@ -95,6 +95,9 @@ export class StudyEngineFacade {
   isEngineVisible = computed(() => {
     const s = this.studyService.currentStudy();
     if (!s) return false;
+    if (s.category === 'lecture' && !this.studyService.isOwner()) {
+      return false;
+    }
     if (s.engine_visibility === 'owner') {
       return this.studyService.isOwner();
     }
@@ -112,7 +115,7 @@ export class StudyEngineFacade {
       const isBrowser = isPlatformBrowser(this.platformId);
 
       if (isBrowser) {
-        if (active && fen) {
+        if (active && fen && this.isEngineVisible()) {
           this.engineService.startAnalysis(fen);
         } else {
           this.engineService.stop();

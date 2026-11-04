@@ -1,4 +1,4 @@
-import { Injectable, inject, PLATFORM_ID } from '@angular/core';
+import { Injectable, inject, PLATFORM_ID, DestroyRef } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 
 export interface StudyShortcutsHandlers {
@@ -13,21 +13,44 @@ export interface StudyShortcutsHandlers {
   quickAnnotate: (node: any, glyphId: number) => void;
 }
 
+/**
+ * Global keyboard shortcuts service for the Study view.
+ *
+ * WHY: Centralizes hotkey bindings across board manipulation, navigation, and annotations.
+ * Ensures listener cleanup on injector destruction and prevents unwanted multi-chapter skips
+ * caused by OS key repeat or rapid switch bounce.
+ */
 @Injectable()
 export class StudyShortcutsService {
   private platformId = inject(PLATFORM_ID);
+  private destroyRef = inject(DestroyRef, { optional: true });
   private handlers: StudyShortcutsHandlers | null = null;
+  private isListening = false;
+  private lastChapterNavTime = 0;
+  private readonly CHAPTER_NAV_COOLDOWN_MS = 200;
+
   private keydownListener = (event: KeyboardEvent) => this.handleKeyboardEvent(event);
+
+  constructor() {
+    this.destroyRef?.onDestroy(() => {
+      this.unregister();
+    });
+  }
 
   register(handlers: StudyShortcutsHandlers): void {
     if (!isPlatformBrowser(this.platformId)) return;
+    this.unregister();
     this.handlers = handlers;
     window.addEventListener('keydown', this.keydownListener);
+    this.isListening = true;
   }
 
   unregister(): void {
     if (!isPlatformBrowser(this.platformId)) return;
-    window.removeEventListener('keydown', this.keydownListener);
+    if (this.isListening) {
+      window.removeEventListener('keydown', this.keydownListener);
+      this.isListening = false;
+    }
     this.handlers = null;
   }
 
@@ -45,6 +68,7 @@ export class StudyShortcutsService {
 
     // Flip Board
     if (keyLower === 'f') {
+      if (event.repeat) return;
       event.preventDefault();
       this.handlers.flipBoard();
       return;
@@ -52,20 +76,28 @@ export class StudyShortcutsService {
 
     // Toggle Engine
     if (keyLower === 'l' && this.handlers.isEngineVisible && this.handlers.isEngineVisible()) {
+      if (event.repeat) return;
       event.preventDefault();
       this.handlers.toggleEngine?.();
       return;
     }
 
-    // Next / Previous Chapter
-    if (event.shiftKey && key === 'ArrowRight') {
+    // Next / Previous Chapter (guarded against OS repeat & rapid bounce)
+    if (event.shiftKey && (key === 'ArrowRight' || key === 'ArrowLeft')) {
+      if (event.repeat) return;
       event.preventDefault();
-      this.handlers.nextChapter();
-      return;
-    }
-    if (event.shiftKey && key === 'ArrowLeft') {
-      event.preventDefault();
-      this.handlers.prevChapter();
+
+      const now = performance.now();
+      if (now - this.lastChapterNavTime < this.CHAPTER_NAV_COOLDOWN_MS) {
+        return;
+      }
+      this.lastChapterNavTime = now;
+
+      if (key === 'ArrowRight') {
+        this.handlers.nextChapter();
+      } else {
+        this.handlers.prevChapter();
+      }
       return;
     }
 
@@ -74,9 +106,10 @@ export class StudyShortcutsService {
 
     const node = this.handlers.getCurrentNode();
     if (!node) return;
-    
+
     // Handle Dialog opening (A or Enter)
     if (keyLower === 'a' || (key === 'Enter' && !event.shiftKey && !event.ctrlKey)) {
+      if (event.repeat) return;
       event.preventDefault();
       this.handlers.annotateMove(node);
       return;
@@ -84,10 +117,10 @@ export class StudyShortcutsService {
 
     // Handle Quick Evaluations
     let glyphId: number | null = null;
-    
+
     // Plain keys 1-8 for Move Evaluations
     if (!event.shiftKey && !event.ctrlKey && !event.altKey) {
-      const moveEvals: Record<string, number> = { 
+      const moveEvals: Record<string, number> = {
         '1': 1,  // !
         '2': 2,  // ?
         '3': 3,  // !!
@@ -99,23 +132,24 @@ export class StudyShortcutsService {
       };
       if (moveEvals[key]) glyphId = moveEvals[key];
       else if (key === '0') glyphId = 0; // Clear all
-    } 
+    }
     // Shift + 1-6 for Positional Evaluations
     else if (event.shiftKey && !event.ctrlKey && !event.altKey) {
-       const posEvals: Record<string, number> = { 
-         '1': 10, // =
-         '2': 16, // ±
-         '3': 17, // ∓
-         '4': 18, // +-
-         '5': 19, // -+
-         '6': 13  // ∞
-       };
-       if (posEvals[key]) {
-         glyphId = posEvals[key];
-       }
-     }
+      const posEvals: Record<string, number> = {
+        '1': 10, // =
+        '2': 16, // ±
+        '3': 17, // ∓
+        '4': 18, // +-
+        '5': 19, // -+
+        '6': 13  // ∞
+      };
+      if (posEvals[key]) {
+        glyphId = posEvals[key];
+      }
+    }
 
     if (glyphId !== null) {
+      if (event.repeat) return;
       event.preventDefault();
       this.handlers.quickAnnotate(node, glyphId);
     }

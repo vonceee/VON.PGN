@@ -516,6 +516,11 @@ export class ChessBoardComponent implements AfterViewInit, OnChanges, OnDestroy 
       this.cgApi.set({ orientation: this.orientation });
     }
 
+    if (changes['hideCoordinates'] && this.cgApi) {
+      this.cgApi.set({ coordinates: !this.hideCoordinates });
+      this.updateBoardSize();
+    }
+
     if (this.initialized) {
       if (changes['fen'] && !changes['fen'].isFirstChange()) {
         this.syncBoard();
