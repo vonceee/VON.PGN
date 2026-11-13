@@ -5,7 +5,9 @@ import { AuthService } from './core/services/auth.service';
 import { GameService } from './core/services/game.service';
 import { LoadingService } from './core/services/loading.service';
 import { DatabaseStatusService } from './core/services/database-status.service';
+import { MobileDeviceService } from './core/services/mobile-device.service';
 import { CommonModule } from '@angular/common';
+import { environment } from '../environments/environment';
 
 @Component({
   selector: 'app-root',
@@ -19,11 +21,14 @@ export class App {
   private gameService = inject(GameService);
   protected loadingService = inject(LoadingService);
   protected databaseStatusService = inject(DatabaseStatusService);
+  private mobileDeviceService = inject(MobileDeviceService);
   private router = inject(Router);
 
+  protected readonly isOfflineMode = (environment as any).offlineMode;
   protected readonly title = signal('vonchess');
 
   constructor() {
+    this.mobileDeviceService.init();
     // Router events subscription to toggle the global loading state
     this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {

@@ -18,19 +18,24 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 import { importProvidersFrom } from '@angular/core';
 import { DialogModule } from '@angular/cdk/dialog';
 import { OverlayModule } from '@angular/cdk/overlay';
+import { environment } from '../environments/environment';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes, withComponentInputBinding(), withPreloading(PreloadAllModules)),
+    provideRouter(
+      routes,
+      withComponentInputBinding(),
+      ...((environment as any).offlineMode ? [] : [withPreloading(PreloadAllModules)])
+    ),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor, httpErrorInterceptor, loadingInterceptor])),
     provideAppInitializer(() => {
       const authService = inject(AuthService);
       // initAuth() returns an Observable; Angular subscribes and waits for it to complete before the first route is activated.
       return authService.initAuth();
     }),
-    provideClientHydration(withEventReplay()),
+    ...((environment as any).offlineMode ? [] : [provideClientHydration(withEventReplay())]),
     provideAnimations(),
     importProvidersFrom(DialogModule, OverlayModule),
   ],

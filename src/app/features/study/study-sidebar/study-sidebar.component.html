@@ -37,6 +37,7 @@
       </button>
 
       <!-- Chat Tab -->
+      @if (!isOfflineMode) {
       <button type="button" (click)="splitSection.set('chat')"
         class="relative px-3 py-2 font-mono text-xs font-medium tracking-widest uppercase transition-colors cursor-pointer"
         [class.text-slate-900]="splitSection() === 'chat'" [class.text-slate-400]="splitSection() !== 'chat'"
@@ -46,6 +47,7 @@
         <span class="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 rounded-full z-10"></span>
         }
       </button>
+      }
     </div>
     @if (splitSection() !== 'chat') {
     @if (canEdit()) {
@@ -54,7 +56,7 @@
       Edit
     </button>
     }
-    } @else {
+    } @else if (!isOfflineMode) {
     <button type="button" (click)="isOwner() ? openMembersDialog() : null"
       [title]="isOwner() ? 'Viewers: ' + facade.viewerCount() + ' (Click to manage)' : 'Viewers: ' + facade.viewerCount()"
       [class.cursor-pointer]="isOwner()" [class.hover:text-slate-700]="isOwner()" [class.cursor-default]="!isOwner()"
@@ -66,7 +68,7 @@
 
   <!-- Bottom Panel: Content -->
   <div class="flex-1 flex flex-col min-h-0 relative">
-    @if (splitSection() === 'chat') {
+    @if (splitSection() === 'chat' && !isOfflineMode) {
     <app-study-chat class="flex-1 overflow-hidden min-h-0"></app-study-chat>
     } @else {
     <app-study-metadata class="flex-1 flex flex-col min-h-0 min-w-0" [canEdit]="canEdit()"
@@ -97,6 +99,7 @@
   }
 
   @case ('chat') {
+  @if (!isOfflineMode) {
   <div class="flex items-center justify-between px-3.5 py-2 border-b border-slate-200/90 shrink-0">
     <div class="flex items-center gap-2">
       <h3 class="mx-4 font-mono text-sm/7 font-medium tracking-widest text-gray-500 uppercase">Study Chat</h3>
@@ -113,6 +116,7 @@
     </button>
   </div>
   <app-study-chat class="flex-1 overflow-hidden min-h-0"></app-study-chat>
+  }
   }
 
   @case ('export') {
@@ -149,9 +153,9 @@
 } @else {
 <!-- Mobile/Tabbed Layout: keep backwards compatible mode -->
 <aside class="flex-1 flex flex-col min-h-0 overflow-hidden bg-white border border-slate-200/90">
-  @if (displayMode() === 'chat') {
+  @if (displayMode() === 'chat' && !isOfflineMode) {
   <app-study-chat class="flex-1 overflow-hidden min-h-0"></app-study-chat>
-  } @else if (displayMode() === 'chapters') {
+  } @else if (displayMode() === 'chapters' || isOfflineMode) {
   <app-study-chapters-list class="flex-1 flex flex-col min-h-0 min-w-0" [study]="s" [currentChapter]="currentChapter()"
     [canEdit]="canEdit()" [isExportAllowed]="isExportAllowed()" [isOwner]="isOwner()" (chapterSelected)="selectChapter($event)"
     (chapterEditClicked)="onEditChapter($event.event, $event.chapter)"

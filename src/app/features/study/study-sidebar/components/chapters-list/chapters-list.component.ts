@@ -17,6 +17,7 @@ import {
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import { heroCog6ToothSolid, heroArrowDownTraySolid, heroUsersSolid } from '@ng-icons/heroicons/solid';
 import { Study, StudyChapter } from '../../../models/study.model';
+import { environment } from '../../../../../../environments/environment';
 
 @Component({
   selector: 'app-study-chapters-list',
@@ -28,6 +29,7 @@ import { Study, StudyChapter } from '../../../models/study.model';
   styleUrl: './chapters-list.component.css'
 })
 export class ChaptersListComponent {
+  isOfflineMode = (environment as any).offlineMode;
 
   // Inputs
   study = input.required<Study | null>();
@@ -63,18 +65,6 @@ export class ChaptersListComponent {
     const start = this.pageOffset();
     return this.allChapters().slice(start, start + this.PAGE_SIZE);
   });
-
-  pageOptions = computed(() =>
-    Array.from({ length: this.totalPages() }, (_, i) => {
-      const page = i + 1;
-      const start = i * this.PAGE_SIZE + 1;
-      const end = page * this.PAGE_SIZE;
-      return {
-        page,
-        label: `${start}-${end}`
-      };
-    })
-  );
 
   constructor() {
     effect(() => {
@@ -130,14 +120,6 @@ export class ChaptersListComponent {
   nextPage() {
     if (this.currentPage() < this.totalPages()) {
       this.currentPage.update(p => p + 1);
-    }
-  }
-
-  onPageSelect(event: Event) {
-    const select = event.target as HTMLSelectElement;
-    const page = parseInt(select.value, 10);
-    if (!isNaN(page)) {
-      this.goToPage(page);
     }
   }
 

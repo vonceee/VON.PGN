@@ -1,15 +1,19 @@
-<div class="bg-white rounded-4xl max-w-xl max-h-[85vh] flex flex-col gap-1.5 relative overflow-hidden">
+<div appBottomSheet [dialogRef]="dialogRef" class="bg-white rounded-t-3xl md:rounded-4xl max-w-xl max-h-[88vh] w-full flex flex-col gap-1.5 relative overflow-hidden">
+  <!-- Top Drag Handle for Mobile -->
+  <div class="w-10 h-1.5 bg-slate-300 rounded-full mx-auto mt-3 mb-1 shrink-0 md:hidden cursor-grab"></div>
+
   <!-- Header matching create-study-dialog -->
-  <div class="p-9 pb-0 flex items-center shrink-0">
-    <h2 class="text-2xl">Study settings</h2>
+  <div class="p-6 md:p-9 md:pb-0 pb-0 flex items-center shrink-0">
+    <h2 class="text-xl md:text-2xl font-semibold md:font-normal text-slate-900">Study settings</h2>
   </div>
 
   <!-- Body matching create-study-dialog padding -->
-  <div class="flex-1 p-8 pt-6 flex flex-col gap-6 overflow-y-auto min-h-0">
+  <div class="flex-1 p-6 md:p-8 pt-4 md:pt-6 flex flex-col gap-5 md:gap-6 overflow-y-auto min-h-0">
     <!-- Study Name -->
     <app-text-input id="study_name" label="Study name" [(ngModel)]="settingsName" [maxlength]="100"
       placeholder="e.g. My Openings Analysis" class="w-full" />
 
+    @if (!isOfflineMode) {
     <!-- Visibility -->
     <app-select label="Visibility" [items]="visibilityOptions" [(value)]="settingsVisibility" class="w-full" />
 
@@ -20,6 +24,7 @@
     <!-- Export PGN Visibility -->
     <app-select label="Export PGN" [items]="exportVisibilityOptions" [(value)]="settingsExportVisibility"
       class="w-full" />
+    }
 
     <!-- Category Selection -->
     <app-select label="Category" [items]="categoryOptions" [(value)]="settingsCategory" class="w-full" />
@@ -30,6 +35,7 @@
       class="w-full" />
     }
 
+    @if (!isMobileApp) {
     <!-- Study Preview Board -->
     <p class="text-sm/6 text-gray-500 border-t border-slate-200 mt-2 pt-2">
       Board snapshot shown on the study list card.
@@ -37,6 +43,7 @@
 
     <app-text-input id="preview_fen" label="Preview FEN" [(ngModel)]="settingsPreviewFen"
       placeholder="e.g. rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" />
+    }
 
     <!-- Destructive actions -->
     @if (isOwner()) {
@@ -73,6 +80,7 @@
     </div>
     }
 
+    @if (!isOfflineMode) {
     <p class="text-sm/6 text-gray-500 border-t border-slate-200 mt-2 pt-2">
       Delete all live chat messages for all members.
     </p>
@@ -91,17 +99,18 @@
       }
     </div>
     }
+    }
   </div>
 
   <!-- Footer matching create-study-dialog -->
-  <div class="p-8 pt-4 flex gap-4 w-full shrink-0 justify-end border-t border-slate-100">
+  <div class="p-6 md:p-8 pt-2 md:pt-4 flex gap-3 md:gap-4 w-full shrink-0 justify-end border-t md:border-t-0 border-slate-100">
     <button type="button"
-      class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white/80 backdrop-blur-xs border border-slate-200 font-medium text-[16px] leading-5 hover:bg-slate-200 transition-all cursor-pointer"
+      class="inline-flex items-center justify-center gap-2 px-5 md:px-6 py-2.5 rounded-full bg-white/80 backdrop-blur-xs border border-slate-200 font-medium text-[15px] md:text-[16px] leading-5 hover:bg-slate-200 transition-all cursor-pointer flex-1 md:flex-initial"
       (click)="dialogRef.close()">
       Cancel
     </button>
     <button type="button"
-      class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-slate-900 text-white font-medium text-[16px] leading-5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+      class="inline-flex items-center justify-center gap-2 px-5 md:px-6 py-2.5 rounded-full bg-slate-900 text-white font-medium text-[15px] md:text-[16px] leading-5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex-1 md:flex-initial"
       (click)="onSubmit()" [disabled]="!settingsName().trim()">
       Save changes
     </button>

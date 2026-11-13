@@ -6,6 +6,7 @@ import { adminGuard } from './core/guards/admin.guard';
 import { HomeComponent } from './features/home/home.component';
 import { TournamentsComponent } from './features/tournaments/tournaments.component';
 import { MainLayoutComponent } from '@shared/layout';
+import { environment } from '../environments/environment';
 
 function seoResolver(route: import('@angular/router').ActivatedRouteSnapshot) {
   const seo = inject(SeoService);
@@ -78,13 +79,17 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        component: HomeComponent,
-        title: 'Home',
-        data: {
-          description:
-            "vonchess is your online chess platform — learn openings, solve tactics, find coaches, and join tournaments.",
-        },
-        resolve: { seo: seoResolver },
+        ...((environment as any).offlineMode
+          ? { redirectTo: 'study', pathMatch: 'full' as const }
+          : {
+              component: HomeComponent,
+              title: 'Home',
+              data: {
+                description:
+                  "vonchess is your online chess platform — learn openings, solve tactics, find coaches, and join tournaments.",
+              },
+              resolve: { seo: seoResolver },
+            }),
       },
       {
         path: 'home',
@@ -522,17 +527,6 @@ export const routes: Routes = [
         canActivate: [authGuard],
         title: 'Woodpecker Solve',
         data: { description: 'Solve tactical puzzles in your active Woodpecker training session.' },
-        resolve: { seo: seoResolver },
-      },
-      {
-        path: 'mandalart',
-        loadComponent: () =>
-          import('./features/mandalart/mandalart.component').then((m) => m.MandalartComponent),
-        title: 'Mandalart 9x9 Goal Matrix',
-        data: {
-          description:
-            'Structure your chess improvement with the 9x9 Mandalart Goal Matrix — break down your ultimate rating goal into 8 foundational pillars and 64 actionable training habits.',
-        },
         resolve: { seo: seoResolver },
       },
       {

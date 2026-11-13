@@ -5,6 +5,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, concatMap, catchError } from 'rxjs/operators';
 import { ToastService } from '../../../core/services/toast.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { OfflineStudyService } from '../../../core/services/offline-study.service';
+import { environment } from '../../../../environments/environment';
 import { StudyApiService } from './study-api.service';
 import { StudySocketService, StudyViewer } from './study-socket.service';
 export type { StudyViewer } from './study-socket.service';
@@ -20,6 +22,7 @@ import {
 })
 export class StudyService {
   private api = inject(StudyApiService);
+  private offlineStore = inject(OfflineStudyService);
   private socketService = inject(StudySocketService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
@@ -142,10 +145,17 @@ export class StudyService {
         this.isSavingHttp = true;
         this.saveStatus.set('saving');
 
-        return this.api.updateChapter(payload.studyId, payload.chapterId, {
-          current_fen: payload.fen,
-          moves: payload.moves,
-        }).pipe(
+        const save$ = (environment as any).offlineMode
+          ? this.offlineStore.updateChapter(payload.studyId, payload.chapterId, {
+              current_fen: payload.fen,
+              moves: payload.moves,
+            })
+          : this.api.updateChapter(payload.studyId, payload.chapterId, {
+              current_fen: payload.fen,
+              moves: payload.moves,
+            });
+
+        return save$.pipe(
           tap({
             next: (res) => {
               this.isSavingHttp = false;
@@ -223,6 +233,7 @@ export class StudyService {
   }
 
   private listenToSocketEvents(): void {
+    if ((environment as any).offlineMode) return;
     this.socketService.onSynced$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((state) => {
@@ -340,6 +351,9 @@ export class StudyService {
   // ── HTTP Proxy Methods ────────────────────────────────────────
 
   getStudies(my: boolean = false, category?: string, forceRefresh = false, search?: string, sort?: string, include?: string): Observable<any> {
+    if ((environment as any).offlineMode) {
+      return this.offlineStore.getStudies();
+    }
     return this.api.getStudies(my, category, forceRefresh, search, sort, include);
   }
 
@@ -347,21 +361,34 @@ export class StudyService {
     this.api.clearCache();
   }
 
-  createStudy(name: string, description: string = '', visibility: string = 'public', category: string = 'general', orientation: string = 'white'): Observable<any> {
+  createStudy(name: string, description: string = '', visibility: string = 'public', category: string = 'general', orientation: string = 'white', pgn?: string): Observable<any> {
+    if ((environment as any).offlineMode) {
+      return this.offlineStore.createStudy(name, description, visibility, category, orientation, pgn);
+    }
     return this.api.createStudy(name, description, visibility, category, orientation);
   }
 
   updateStudy(id: number | string, data: any): Observable<any> {
+    if ((environment as any).offlineMode) {
+      return this.offlineStore.updateStudy(id, data);
+    }
     return this.api.updateStudy(id, data);
   }
 
   deleteStudy(id: number | string): Observable<any> {
+    if ((environment as any).offlineMode) {
+      return this.offlineStore.deleteStudy(id);
+    }
     return this.api.deleteStudy(id);
   }
 
   getStudy(id: number | string, targetChapterId?: number): void {
     this.isLoading.set(true);
-    this.api.getStudyRaw(id).subscribe({
+    const fetch$ = (environment as any).offlineMode
+      ? this.offlineStore.getStudyRaw(id)
+      : this.api.getStudyRaw(id);
+
+    fetch$.subscribe({
       next: (res) => {
         console.log('[StudyService] Raw API Response:', res.data);
         this.currentStudy.set(res.data);
@@ -370,7 +397,7 @@ export class StudyService {
         const studyOwnerId = res.data.user_id || (res.data as any).userId || res.data.owner?.id;
         const myUid = user?.uid || user?.id;
         const isOwner = !!(myUid && studyOwnerId && String(myUid) === String(studyOwnerId));
-        if (isOwner) {
+        if (isOwner && !(environment as any).offlineMode) {
           this.emitMembersUpdate(res.data.id, res.data.collaborators || []);
         }
 
@@ -420,7 +447,9 @@ export class StudyService {
         }
 
         this.isLoading.set(false);
-        this.socketService.connect(res.data, this.currentChapter());
+        if (!(environment as any).offlineMode) {
+          this.socketService.connect(res.data, this.currentChapter());
+        }
       },
       error: (err) => {
         this.isLoading.set(false);
@@ -439,12 +468,19 @@ export class StudyService {
     });
   }
 
-  addChapter(studyId: number | string, name: string, fen?: string, orientation?: 'white' | 'black'): Observable<any> {
+  addChapter(studyId: number | string, name: string, fen?: string, orientation?: 'white' | 'black', pgn?: string): Observable<any> {
+    if ((environment as any).offlineMode) {
+      return this.offlineStore.addChapter(studyId, name, fen, orientation, pgn);
+    }
     return this.api.addChapter(studyId, name, fen, orientation);
   }
 
   updateChapter(studyId: number | string, chapterId: number, data: any): Observable<any> {
-    return this.api.updateChapter(studyId, chapterId, data).pipe(
+    const update$ = (environment as any).offlineMode
+      ? this.offlineStore.updateChapter(studyId, chapterId, data)
+      : this.api.updateChapter(studyId, chapterId, data);
+
+    return update$.pipe(
       tap({
         next: (res) => {
           const updated = (res as any).data || res;
@@ -467,10 +503,16 @@ export class StudyService {
   }
 
   deleteChapter(studyId: number | string, chapterId: number): Observable<any> {
+    if ((environment as any).offlineMode) {
+      return this.offlineStore.deleteChapter(studyId, chapterId);
+    }
     return this.api.deleteChapter(studyId, chapterId);
   }
 
   reorderChapters(studyId: number | string, chapterIds: number[]): Observable<any> {
+    if ((environment as any).offlineMode) {
+      return this.offlineStore.reorderChapters(studyId, chapterIds);
+    }
     return this.api.reorderChapters(studyId, chapterIds);
   }
 
@@ -499,6 +541,9 @@ export class StudyService {
   }
 
   importPgn(studyId: number | string, pgn: string): Observable<any> {
+    if ((environment as any).offlineMode) {
+      return this.offlineStore.importPgn(studyId, pgn);
+    }
     return this.api.importPgn(studyId, pgn);
   }
 
@@ -558,7 +603,7 @@ export class StudyService {
     });
 
     const clientGeneratedId = crypto.randomUUID();
-    if (broadcast) {
+    if (broadcast && !(environment as any).offlineMode) {
       this.emittedMoveIds.add(clientGeneratedId);
 
       this.socketService.emitMove({
@@ -593,10 +638,17 @@ export class StudyService {
       this.isSavingHttp = true;
       this.saveStatus.set('saving');
 
-      return this.api.updateChapter(study.id, chapterId, {
-        current_fen: fen,
-        moves: moves,
-      }).pipe(
+      const update$ = (environment as any).offlineMode
+        ? this.offlineStore.updateChapter(study.id, chapterId, {
+            current_fen: fen,
+            moves: moves,
+          })
+        : this.api.updateChapter(study.id, chapterId, {
+            current_fen: fen,
+            moves: moves,
+          });
+
+      return update$.pipe(
         tap({
           next: (res) => {
             this.isSavingHttp = false;
@@ -637,23 +689,24 @@ export class StudyService {
 
   emitShapes(shapes: any[], chapterId?: number, fen?: string): void {
     const study = this.currentStudy();
-    if (!study) return;
+    if (!study || (environment as any).offlineMode) return;
     this.socketService.emitShapes(study.id, shapes, chapterId, fen);
   }
 
   sendChatMessage(text: string): void {
     const study = this.currentStudy();
-    if (!study) return;
+    if (!study || (environment as any).offlineMode) return;
     this.socketService.emitSendChat(study.id, text);
   }
 
   emitClearChat(): void {
     const study = this.currentStudy();
-    if (!study) return;
+    if (!study || (environment as any).offlineMode) return;
     this.socketService.emitClearChat(study.id);
   }
 
   emitMembersUpdate(studyId: number | string, collaborators: any[]): void {
+    if ((environment as any).offlineMode) return;
     this.socketService.emitMembersUpdate(studyId, collaborators);
   }
 
@@ -666,7 +719,7 @@ export class StudyService {
       orientation
     });
 
-    if (!broadcast) return;
+    if (!broadcast || (environment as any).offlineMode) return;
     const clientGeneratedId = crypto.randomUUID();
     this.emittedMoveIds.add(clientGeneratedId);
 
@@ -685,7 +738,7 @@ export class StudyService {
   emitNavigation(fen: string, moves: any[], orientation?: 'white' | 'black', broadcast: boolean = true): void {
     const s = this.currentStudy();
     const c = this.currentChapter();
-    if (!s || !c || !broadcast) return;
+    if (!s || !c || !broadcast || (environment as any).offlineMode) return;
 
     this.lastRemoteState.set({
       chapterId: c.id,

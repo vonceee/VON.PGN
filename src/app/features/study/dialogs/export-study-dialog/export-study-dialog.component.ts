@@ -2,6 +2,7 @@ import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@a
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DialogRef } from '@angular/cdk/dialog';
+import { BottomSheetDirective } from '@shared/directives';
 import { StudyService } from '../../services/study.service';
 import { StudyNavigationFacade } from '../../facade/study-navigation.facade';
 import { ToastService } from '../../../../core/services/toast.service';
@@ -25,7 +26,7 @@ import { StudyChapter } from '../../models/study.model';
 @Component({
   selector: 'app-export-study-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, BottomSheetDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './export-study-dialog.component.html',
 })

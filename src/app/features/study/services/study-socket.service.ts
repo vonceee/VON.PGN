@@ -66,7 +66,7 @@ export class StudySocketService {
   onWebrtcSignal$ = this.webrtcSignalSubject.asObservable();
 
   connect(study: Study, currentChapter: StudyChapter | null): void {
-    if (!isPlatformBrowser(this.platformId)) return;
+    if (!isPlatformBrowser(this.platformId) || (environment as any).offlineMode) return;
     if (this.socket?.connected) this.socket.disconnect();
 
     const user = this.authService.currentUser();

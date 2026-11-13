@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DialogRef, DIALOG_DATA } from '@angular/cdk/dialog';
 import { TextInputComponent, SelectComponent, SelectItem } from '@shared/ui';
+import { BottomSheetDirective } from '@shared/directives';
 
 export interface EditChapterDialogResult {
   action: 'save' | 'delete';
@@ -31,7 +32,7 @@ export interface EditChapterDialogData {
 @Component({
   selector: 'app-edit-chapter-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, TextInputComponent, SelectComponent],
+  imports: [CommonModule, FormsModule, TextInputComponent, SelectComponent, BottomSheetDirective],
   templateUrl: './edit-chapter-dialog.component.html',
   styles: [`
     :host {

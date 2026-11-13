@@ -1,14 +1,18 @@
-<div class="h-screen w-full flex flex-col">
-  <app-header class="w-full shrink-0 z-50"></app-header>
-  <main class="flex-1 overflow-y-auto w-full relative">
+<div class="h-full w-full flex flex-col overflow-hidden">
+  @if (!isOfflineMode) {
+    <app-header class="w-full shrink-0 z-50"></app-header>
+  }
+  <main class="flex-1 w-full relative" [class.overflow-y-auto]="!isStudyWorkspace()" [class.overflow-hidden]="isStudyWorkspace()">
     <div class="flex flex-col min-h-full bg-gradient-to-br from-white via-slate-50/20 to-slate-50/50">
       <div class="w-full flex-1 mx-auto relative">
         <router-outlet></router-outlet>
       </div>
-      @if (showFooter()) {
-      <app-footer class="w-full shrink-0"></app-footer>
+      @if (showFooter() && !isOfflineMode) {
+        <app-footer class="w-full shrink-0"></app-footer>
       }
     </div>
   </main>
-  <app-bughouse-queue></app-bughouse-queue>
+  @if (!isOfflineMode) {
+    <app-bughouse-queue></app-bughouse-queue>
+  }
 </div>

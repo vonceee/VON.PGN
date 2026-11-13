@@ -51,6 +51,26 @@ export class AuthService {
   private lastCredentials: LoginCredentials | null = null;
 
   initAuth() {
+    if ((environment as any).offlineMode) {
+      const offlineUser = {
+        id: 1,
+        uid: 'local-offline-user',
+        name: 'Offline Player',
+        email: 'offline@vonchess.local',
+        email_verified_at: new Date().toISOString(),
+        preferences: {
+          soundEnabled: true,
+          soundTheme: 'standard',
+          boardStyle: 'brown',
+          pieceStyle: 'cburnett',
+        },
+      };
+      this.currentUser.set(offlineUser);
+      this.userService.currentUser.set(offlineUser as any);
+      this.isInitialized.set(true);
+      return of(offlineUser);
+    }
+
     // Skip initialization on server - only run in browser
     if (!this.isBrowser) {
       this.isInitialized.set(true);

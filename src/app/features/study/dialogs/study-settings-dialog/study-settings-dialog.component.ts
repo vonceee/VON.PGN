@@ -6,7 +6,10 @@ import { Router } from '@angular/router';
 
 import { StudyService } from '../../services/study.service';
 import { ToastService } from '../../../../core/services/toast.service';
+import { MobileDeviceService } from '../../../../core/services/mobile-device.service';
 import { TextInputComponent, SelectComponent, SelectItem } from '@shared/ui';
+import { BottomSheetDirective } from '@shared/directives';
+import { environment } from '../../../../../environments/environment';
 
 export type StudySettingsTab = 'general' | 'members';
 
@@ -29,12 +32,16 @@ export type StudySettingsTab = 'general' | 'members';
     FormsModule,
     TextInputComponent,
     SelectComponent,
+    BottomSheetDirective,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './study-settings-dialog.component.html',
 })
 export class StudySettingsDialogComponent {
   dialogRef = inject(DialogRef<void>);
+  private mobileDeviceService = inject(MobileDeviceService);
+  isOfflineMode = (environment as any).offlineMode;
+  isMobileApp = (environment as any).isMobile || (environment as any).offlineMode || this.mobileDeviceService.isNative;
   private studyService = inject(StudyService);
   private toastService = inject(ToastService);
   private router = inject(Router);

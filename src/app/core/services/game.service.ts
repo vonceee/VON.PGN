@@ -23,6 +23,7 @@ export class GameService implements OnDestroy {
   constructor() {
     // Manage socket connection lifecycle reactively based on auth state
     effect(() => {
+      if ((environment as any).offlineMode) return;
       if (this.authService.isInitialized()) {
         if (this.authService.isAuthenticated()) {
           this.connectSocket();

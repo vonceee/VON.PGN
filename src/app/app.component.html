@@ -5,9 +5,11 @@
 }
 
 <app-toast></app-toast>
-<app-bughouse-invite-toast></app-bughouse-invite-toast>
+@if (!isOfflineMode) {
+  <app-bughouse-invite-toast></app-bughouse-invite-toast>
+}
 <router-outlet></router-outlet>
 
-@if (databaseStatusService.isOffline()) {
+@if (!isOfflineMode && databaseStatusService.isOffline()) {
   <app-database-offline-overlay></app-database-offline-overlay>
 }

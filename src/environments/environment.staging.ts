@@ -1,5 +1,7 @@
 export const environment = {
   production: true, // matches prod build behavior (tree-shaking, AOT, etc.)
+  isMobile: false,
+  offlineMode: false,
   apiUrl: 'http://localhost:8000/api',
   chessMicroserviceUrl: 'http://localhost:3000',
   lichessToken: '',

@@ -23,7 +23,6 @@ import {
   heroBookOpen,
   heroChatBubbleLeftRight,
   heroQuestionMarkCircle,
-  heroPlay,
   heroStop,
   heroArrowsRightLeft,
   heroChevronLeft,
@@ -38,6 +37,7 @@ import {
   heroPhone,
 } from '@ng-icons/heroicons/outline';
 import { Router } from '@angular/router';
+import { environment } from '../../../environments/environment';
 import { Dialog, DialogModule } from '@angular/cdk/dialog';
 import { fromEvent } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
@@ -48,6 +48,9 @@ import { MoveNotationComponent } from '@shared/chess';
 import { FormsModule } from '@angular/forms';
 import { ConfirmDeleteModalComponent } from '@shared/feedback';
 import { StudySidebarComponent } from './study-sidebar/study-sidebar.component';
+import { ChaptersListComponent } from './study-sidebar/components/chapters-list/chapters-list.component';
+import { BottomSheetDirective } from '@shared/directives';
+import { StudyChapter, MoveNode, GLYPH_MAPPING } from './models/study.model';
 import { JoinClassDialogComponent } from './dialogs/join-class-dialog/join-class-dialog.component';
 import { LeaveClassDialogComponent } from './dialogs/leave-class-dialog/leave-class-dialog.component';
 import { StartClassDialogComponent } from './dialogs/start-class-dialog/start-class-dialog.component';
@@ -57,16 +60,18 @@ import {
 } from './dialogs/study-settings-dialog/study-settings-dialog.component';
 import { StudyMembersDialogComponent } from './dialogs/study-members-dialog/study-members-dialog.component';
 import { ExportStudyDialogComponent } from './dialogs/export-study-dialog/export-study-dialog.component';
+import { AddChapterDialogComponent, AddChapterDialogResult } from './dialogs/add-chapter-dialog/add-chapter-dialog.component';
 
 import { LayoutService } from '../../core/services/layout.service';
+import { StudyService } from './services/study.service';
 import { StudyShortcutsService } from './services/study-shortcuts.service';
 import { StudyFacade } from './facade/study.facade';
 import { WebrtcService } from './services/webrtc.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
+import { MobileDeviceService } from '../../core/services/mobile-device.service';
 import { StudyAnalysisComponent } from './study-analysis/study-analysis.component';
 import { BoardEditorComponent } from '../../shared/components/chess/board-editor/board-editor.component';
-import { SelectComponent, SelectItem } from '@shared/ui';
 
 @Component({
   selector: 'app-study',
@@ -86,7 +91,8 @@ import { SelectComponent, SelectItem } from '@shared/ui';
     LeaveClassDialogComponent,
     StudyAnalysisComponent,
     BoardEditorComponent,
-    SelectComponent,
+    ChaptersListComponent,
+    BottomSheetDirective,
   ],
   providers: [
     StudyFacade,
@@ -99,7 +105,6 @@ import { SelectComponent, SelectItem } from '@shared/ui';
       heroBookOpen,
       heroChatBubbleLeftRight,
       heroQuestionMarkCircle,
-      heroPlay,
       heroStop,
       heroArrowsRightLeft,
       heroChevronLeft,
@@ -158,8 +163,10 @@ import { SelectComponent, SelectItem } from '@shared/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StudyComponent implements OnInit, OnDestroy {
+  public isOfflineMode = (environment as any).offlineMode;
   public facade = inject(StudyFacade);
   public webrtc = inject(WebrtcService);
+  private studyService = inject(StudyService);
   private platformId = inject(PLATFORM_ID);
   private router = inject(Router);
   private location = inject(Location);
@@ -168,10 +175,86 @@ export class StudyComponent implements OnInit, OnDestroy {
   private shortcutsService = inject(StudyShortcutsService);
   private authService = inject(AuthService);
   private toastService = inject(ToastService);
+  private mobileDeviceService = inject(MobileDeviceService);
 
   @ViewChild('board') board!: ChessBoardComponent;
   @ViewChild(StudySidebarComponent) sidebar?: StudySidebarComponent;
   @ViewChild('rightEditor') rightEditor?: BoardEditorComponent;
+
+  goBackToStudies(): void {
+    this.router.navigate(['/study']);
+  }
+
+  showChaptersSheet = signal(false);
+  showTopMenu = signal(false);
+
+  toggleTopMenu() {
+    this.showTopMenu.update((v) => !v);
+  }
+
+  openChaptersSheet() {
+    this.showChaptersSheet.set(true);
+  }
+
+  closeChaptersSheet() {
+    this.showChaptersSheet.set(false);
+  }
+
+  getMoveNumberWithSan(node?: MoveNode | null): string {
+    if (!node) return '';
+    const moveNum = Math.ceil(node.ply / 2);
+    const isBlack = node.ply % 2 === 0;
+    return `${moveNum}${isBlack ? '...' : '.'} ${node.san}`;
+  }
+
+  getGlyphInfo(glyphs?: number[]): { symbol: string; name: string } | null {
+    if (!glyphs || glyphs.length === 0) return null;
+    const gId = Number(glyphs[0]);
+    return GLYPH_MAPPING[gId] || null;
+  }
+
+  onChapterSelectedFromSheet(chapter: StudyChapter) {
+    this.facade.selectChapter(chapter);
+    this.closeChaptersSheet();
+  }
+
+  openAddChapterDialog() {
+    this.closeChaptersSheet();
+    const s = this.facade.study();
+    if (!s) return;
+
+    const dialogRef = this.dialog.open<AddChapterDialogResult>(AddChapterDialogComponent, {
+      width: '450px',
+      maxWidth: '95vw',
+      backdropClass: ['bg-black/60'],
+      data: {
+        nextChapterIndex: (s.chapters?.length || 0) + 1,
+      },
+    });
+
+    dialogRef.closed.subscribe((result) => {
+      if (!result) return;
+      if (result.pgn && result.pgn.trim()) {
+        this.studyService.importPgn(s.id, result.pgn).subscribe({
+          next: (res: any) => {
+            const firstNew = (res.data?.chapters || res.chapters)?.[0];
+            this.toastService.show('Chapter imported!', 'success');
+            this.studyService.getStudy(s.id, firstNew?.id);
+          },
+          error: () => this.toastService.show('Failed to import PGN', 'error'),
+        });
+      } else {
+        this.studyService.addChapter(s.id, result.name).subscribe({
+          next: (res: any) => {
+            const newChap = res.data ?? res;
+            this.toastService.show('Chapter added!', 'success');
+            this.studyService.getStudy(s.id, newChap?.id);
+          },
+          error: () => this.toastService.show('Failed to add chapter', 'error'),
+        });
+      }
+    });
+  }
 
   toggleVoiceCall() {
     if (!this.authService.currentUser()) {
@@ -218,24 +301,6 @@ export class StudyComponent implements OnInit, OnDestroy {
 
   id = input.required<string>();
   chapterId = input<string | undefined>(undefined, { alias: 'chapter' });
-
-  chapterOptions = computed<SelectItem<number>[]>(() => {
-    const chapters = this.facade.study()?.chapters || [];
-    return [...chapters]
-      .sort((a, b) => a.order - b.order)
-      .map((chap, index) => ({
-        label: chap.name || `Chapter ${index + 1}`,
-        value: chap.id,
-      }));
-  });
-
-  onChapterSelect(item: SelectItem<number>) {
-    if (item.value === undefined) return;
-    const chap = this.facade.study()?.chapters?.find((c) => c.id === item.value);
-    if (chap) {
-      this.facade.selectChapter(chap);
-    }
-  }
 
   // Layout States
   boardSize = signal(600);
@@ -432,10 +497,12 @@ export class StudyComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.mobileDeviceService.keepAwake();
     this.layoutService.setFluid(true);
   }
 
   ngOnDestroy() {
+    this.mobileDeviceService.allowSleep();
     this.shortcutsService.unregister();
     this.facade.cleanup();
     this.layoutService.setFluid(false);

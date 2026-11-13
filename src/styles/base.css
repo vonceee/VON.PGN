@@ -3,12 +3,22 @@
   Resets, typography defaults, and core layout elements.
 */
 
+html,
 body {
-  min-height: 100vh;
+  height: 100%;
+  width: 100%;
   position: relative;
-  overflow-x: hidden;
+  overflow: hidden;
   background-color: var(--color-main);
   color: var(--color-content);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box;
+}
+
+/* Prevent gesture conflicts on chessboard touch drag */
+cg-board, .cg-wrap {
+  touch-action: none !important;
 }
 
 footer {
@@ -49,8 +59,58 @@ footer {
   background: color-mix(in srgb, var(--color-muted), transparent 40%);
 }
 
+/* Hide scrollbar for Chrome, Safari, Opera, Edge and Firefox */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* W3C Standard Scrollbar for Firefox */
 * {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--color-muted), transparent 70%) transparent;
 }
+
+/* 
+  Mobile Bottom Sheet (CDK Overlays & Drawers)
+*/
+@keyframes sheetSlideUp {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (max-width: 767px) {
+  .cdk-global-overlay-wrapper {
+    align-items: flex-end !important;
+    justify-content: center !important;
+    padding: 0 !important;
+  }
+
+  .cdk-overlay-pane {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    position: static !important;
+  }
+
+  .mobile-bottom-sheet {
+    animation: sheetSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    border-top-left-radius: 1.5rem !important; /* rounded-t-3xl */
+    border-top-right-radius: 1.5rem !important;
+    max-height: 88vh !important;
+    width: 100% !important;
+    padding-bottom: max(1.25rem, calc(0.75rem + env(safe-area-inset-bottom, 0px))) !important;
+    box-shadow: 0 -10px 25px -5px rgba(0, 0, 0, 0.1), 0 -8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+    touch-action: pan-y;
+  }
+}
+

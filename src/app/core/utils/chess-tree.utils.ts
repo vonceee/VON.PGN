@@ -221,7 +221,7 @@ export function buildTreeFromMoves(moves: any, initialFen?: string): MoveNode[] 
 /**
  * Tokenizes a PGN string into moves, comments, brackets, and NAGs.
  */
-function tokenizePgn(pgn: string): string[] {
+export function tokenizePgn(pgn: string): string[] {
   const tokens: string[] = [];
   let i = 0;
   while (i < pgn.length) {
@@ -251,16 +251,17 @@ function tokenizePgn(pgn: string): string[] {
 /**
  * Recursively parses PGN tokens into a MoveNode tree.
  */
-function parsePgnToNodes(tokens: string[], initialFen: string): MoveNode[] {
+export function parsePgnToNodes(tokens: string[], initialFen: string): MoveNode[] {
   const nodes: MoveNode[] = [];
   const chess = new Chess(initialFen);
   let lastNode: MoveNode | null = null;
   let preComment: string | null = null;
   let preClk: string | null = null;
   let preShapes: any[] = [];
+  let i = 0;
 
-  while (tokens.length > 0) {
-    const token = tokens.shift()!;
+  while (i < tokens.length) {
+    const token = tokens[i++];
 
     if (token.startsWith('{')) {
       const rawComment = token.slice(1, -1).trim();
@@ -301,14 +302,14 @@ function parsePgnToNodes(tokens: string[], initialFen: string): MoveNode[] {
       }
     } else if (token === '(') {
       let depth = 1;
-      const subTokens: string[] = [];
-      while (tokens.length > 0) {
-        const sub = tokens.shift()!;
+      const subStart = i;
+      while (i < tokens.length) {
+        const sub = tokens[i++];
         if (sub === '(') depth++;
         if (sub === ')') depth--;
         if (depth === 0) break;
-        subTokens.push(sub);
       }
+      const subTokens = tokens.slice(subStart, depth === 0 ? i - 1 : i);
       
       // Variation branches from the position BEFORE the current lastNode
       const parentFen = nodes.length > 1 ? nodes[nodes.length - 2].fen : initialFen;
@@ -591,4 +592,109 @@ export function findPathToFen(
     currentPath = [...currentPath, node];
   }
   return null;
+}
+
+export interface ParsedPgnGame {
+  headers: Record<string, string>;
+  name: string;
+  initialFen: string;
+  orientation: 'white' | 'black';
+  moves: string[];
+  nodes: MoveNode[];
+  rawPgn: string;
+}
+
+/**
+ * Robustly splits and parses a PGN string containing one or multiple games into structured games.
+ */
+export function parsePgnGames(pgnText: string): ParsedPgnGame[] {
+  if (!pgnText || !pgnText.trim()) return [];
+  const text = pgnText.replace(/\r\n/g, '\n').trim();
+
+  // Split multi-game PGN by [Event tag
+  let rawChunks = text.split(/\n\s*(?=\[Event\s+)/i);
+  if (rawChunks.length <= 1) {
+    // Fallback: check if multiple [White tags exist
+    const whiteChunks = text.split(/\n\s*(?=\[White\s+)/i);
+    if (whiteChunks.length > 1) {
+      rawChunks = whiteChunks;
+    }
+  }
+
+  const results: ParsedPgnGame[] = [];
+  let carryOverHeaders: Record<string, string> = {};
+
+  rawChunks.forEach((chunk, index) => {
+    const trimmed = chunk.trim();
+    if (!trimmed) return;
+
+    // Parse headers and movetext
+    const lines = trimmed.split('\n');
+    const headers: Record<string, string> = { ...carryOverHeaders };
+    const movetextLines: string[] = [];
+    let readingHeaders = true;
+
+    for (const line of lines) {
+      const lineTrim = line.trim();
+      if (readingHeaders) {
+        const match = lineTrim.match(/^\s*\[([A-Za-z0-9_]+)\s+"([^"]*)"\]\s*$/);
+        if (match) {
+          headers[match[1]] = match[2];
+          continue;
+        } else if (lineTrim === '') {
+          readingHeaders = false;
+          continue;
+        } else {
+          readingHeaders = false;
+        }
+      }
+      movetextLines.push(line);
+    }
+
+    const movetext = movetextLines.join(' ').trim();
+    const cleanMovetext = movetext.replace(/(?:1-0|0-1|1\/2-1\/2|\*)\s*$/, '').trim();
+    const hasCustomFen = headers['FEN'] && headers['FEN'] !== 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+    // If chunk has no moves and no custom FEN, and there are more chunks following:
+    // it's an orphaned/duplicate header block! Carry over headers to the next game.
+    if (!cleanMovetext && !hasCustomFen && index < rawChunks.length - 1) {
+      carryOverHeaders = { ...headers };
+      return;
+    }
+
+    carryOverHeaders = {};
+
+    const initialFen = headers['FEN'] || 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+    const orientation: 'white' | 'black' = headers['Black'] && !headers['White'] ? 'black' : 'white';
+
+    let name = '';
+    if (headers['White'] && headers['Black']) {
+      name = `${headers['White']} vs ${headers['Black']}`;
+    } else if (headers['ChapterName'] && !headers['ChapterName'].match(/^(Chapter|Game)\s+\d+$/i)) {
+      name = headers['ChapterName'];
+    } else if (headers['Event'] && headers['Event'] !== '?' && !headers['Event'].toLowerCase().includes('untitled')) {
+      name = headers['Event'];
+    } else if (headers['ChapterName']) {
+      name = headers['ChapterName'];
+    } else if (headers['White']) {
+      name = headers['White'];
+    } else {
+      name = `Game ${results.length + 1}`;
+    }
+
+    const nodes = movetext ? parsePgnToNodes(tokenizePgn(movetext), initialFen) : [];
+    const moves = nodes.map((n) => n.san);
+
+    results.push({
+      headers,
+      name,
+      initialFen,
+      orientation,
+      moves,
+      nodes,
+      rawPgn: trimmed,
+    });
+  });
+
+  return results;
 }

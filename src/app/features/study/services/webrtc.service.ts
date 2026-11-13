@@ -11,6 +11,8 @@ export interface RemoteStreamInfo {
   stream: MediaStream;
 }
 
+import { environment } from '../../../../environments/environment';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -44,7 +46,7 @@ export class WebrtcService {
   }
 
   private listenToSignaling(): void {
-    if (!isPlatformBrowser(this.platformId)) return;
+    if (!isPlatformBrowser(this.platformId) || (environment as any).offlineMode) return;
 
     // 1. Another user joined the call
     this.socketService.onUserJoinedCall$

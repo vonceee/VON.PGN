@@ -1,5 +1,8 @@
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60" (click)="onCancel()">
-  <div class="bg-white  rounded-2xl w-full max-w-md mx-4 border border-slate-200 " (click)="$event.stopPropagation()">
+<div class="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60" (click)="onCancel()">
+  <div appBottomSheet (dismiss)="onCancel()" class="bg-white rounded-t-3xl md:rounded-2xl w-full max-w-md mx-0 md:mx-4 border-t md:border border-slate-200 overflow-hidden" (click)="$event.stopPropagation()">
+    <!-- Top Drag Handle for Mobile -->
+    <div class="w-10 h-1.5 bg-slate-300 rounded-full mx-auto mt-3 mb-1 shrink-0 md:hidden cursor-grab"></div>
+
     <div class="p-6">
       <!-- Warning icon -->
       <div class="w-12 h-12 rounded-full bg-red-500/10 flex items-center justify-center mx-auto mb-4">
@@ -36,11 +39,11 @@
 
     <!-- Actions -->
     <div class="flex gap-3 px-6 pb-6">
-      <button (click)="onCancel()" class="flex-1 px-4 py-2.5 rounded-lg  text-sm/6 bg-slate-200 hover:bg-slate-200   ">
+      <button (click)="onCancel()" class="flex-1 px-4 py-2.5 rounded-full text-sm/6 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition-colors cursor-pointer">
         Cancel
       </button>
       <button (click)="onConfirm()" [disabled]="!canDelete || loading()"
-        class="flex-1 px-4 py-2.5 rounded-lg  text-sm/6 bg-red-500 hover:bg-red-600 text-white disabled:opacity-50 disabled:cursor-not-allowed ">
+        class="flex-1 px-4 py-2.5 rounded-full text-sm/6 bg-red-500 hover:bg-red-600 text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer">
         {{ loading() ? 'Deleting...' : 'Delete' }}
       </button>
     </div>

@@ -1,11 +1,13 @@
-import { Component, OnInit, inject, signal, computed, PLATFORM_ID } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, PLATFORM_ID, ElementRef, ViewChild } from '@angular/core';
 import { toSignal, toObservable } from '@angular/core/rxjs-interop';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
 import { StudyService } from '../services/study.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { ToastService } from '../../../core/services/toast.service';
 import { Dialog, DialogModule } from '@angular/cdk/dialog';
 import { CreateStudyDialogComponent } from '../dialogs/create-study-dialog/create-study-dialog.component';
+import { ConfirmDeleteDialogComponent } from '../dialogs/confirm-delete-dialog/confirm-delete-dialog.component';
 import { FormsModule } from '@angular/forms';
 import { effect } from '@angular/core';
 import { debounceTime, switchMap, catchError, tap } from 'rxjs/operators';
@@ -27,6 +29,8 @@ import {
 import { FloatingCursorContainerDirective, FloatingCursorTriggerDirective } from '@shared/directives';
 import { FloatingCursorComponent, SelectComponent, SelectItem, TextInputComponent } from '@shared/ui';
 
+import { environment } from '../../../../environments/environment';
+
 @Component({
   selector: 'app-study-list',
   standalone: true,
@@ -36,7 +40,6 @@ import { FloatingCursorComponent, SelectComponent, SelectItem, TextInputComponen
     FormsModule,
     DialogModule,
     ChessBoardComponent,
-    NgIconComponent,
     FloatingCursorContainerDirective,
     FloatingCursorTriggerDirective,
     FloatingCursorComponent,
@@ -58,10 +61,12 @@ import { FloatingCursorComponent, SelectComponent, SelectItem, TextInputComponen
 export class StudyListComponent implements OnInit {
   private platformId = inject(PLATFORM_ID);
   private studyService = inject(StudyService);
+  private toastService = inject(ToastService);
   public authService = inject(AuthService);
   private router = inject(Router);
   private dialog = inject(Dialog);
   private route = inject(ActivatedRoute);
+  @ViewChild('pgnFileInput') pgnFileInput?: ElementRef<HTMLInputElement>;
 
   getCategoryIcon(category?: string): string {
     switch (category) {
@@ -85,7 +90,8 @@ export class StudyListComponent implements OnInit {
 
 
 
-  activeTab = signal<'all' | 'my'>('all');
+  public isOfflineMode = (environment as any).offlineMode;
+  activeTab = signal<'all' | 'my'>((environment as any).offlineMode ? 'my' : 'all');
   isLoggedIn = signal(false);
   isLoading = signal(false);
   searchQuery = signal('');
@@ -102,11 +108,14 @@ export class StudyListComponent implements OnInit {
   ];
 
 
+  refreshTrigger = signal(0);
+
   queryParams = computed(() => ({
     isMyStudies: this.activeTab() === 'my',
     search: this.searchQuery(),
     sort: this.sortBy(),
     category: this.categoryFilter(),
+    refresh: this.refreshTrigger(),
   }));
 
   private studiesResult = toSignal(
@@ -117,7 +126,7 @@ export class StudyListComponent implements OnInit {
         if (!isPlatformBrowser(this.platformId)) {
           return of({ data: [] });
         }
-        const forceRefresh = !!(params.search || params.sort !== 'last_updated' || params.category !== 'all');
+        const forceRefresh = !!(params.search || params.sort !== 'last_updated' || params.category !== 'all' || params.refresh > 0);
         const categoryVal = params.category === 'all' ? undefined : params.category;
         return this.studyService.getStudies(
           params.isMyStudies,
@@ -138,7 +147,7 @@ export class StudyListComponent implements OnInit {
   constructor() {
     effect(() => {
       this.isLoggedIn.set(!!this.authService.currentUser());
-      if (!this.isLoggedIn() && this.activeTab() === 'my') {
+      if (!this.isLoggedIn() && this.activeTab() === 'my' && !this.isOfflineMode) {
         this.activeTab.set('all');
       }
     });
@@ -151,7 +160,7 @@ export class StudyListComponent implements OnInit {
         this.categoryFilter.set(category);
       }
       const tab = params['tab'];
-      if (tab === 'all' || tab === 'my') {
+      if ((tab === 'all' || tab === 'my') && (!this.isOfflineMode || tab === 'my')) {
         this.activeTab.set(tab);
       }
     });
@@ -176,17 +185,110 @@ export class StudyListComponent implements OnInit {
     this.searchQuery.set('');
   }
 
+  onAddClick() {
+    if (this.isOfflineMode) {
+      this.pgnFileInput?.nativeElement.click();
+    } else {
+      this.createNewStudy();
+    }
+  }
+
+  onPgnFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    if (!input.files || input.files.length === 0) return;
+    const file = input.files[0];
+    const fileName = file.name.replace(/\.[^/.]+$/, '');
+    this.isLoading.set(true);
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const pgnContent = e.target?.result as string;
+      this.studyService.createStudy(
+        fileName || 'Imported PGN',
+        '',
+        'private',
+        'general',
+        'white',
+        pgnContent
+      ).subscribe({
+        next: (res) => {
+          this.isLoading.set(false);
+          this.toastService.show('PGN file imported successfully', 'success');
+          this.router.navigate(['/study', res.data.id]);
+        },
+        error: () => {
+          this.isLoading.set(false);
+          this.toastService.show('Failed to import PGN file', 'error');
+        }
+      });
+    };
+    reader.onerror = () => {
+      this.isLoading.set(false);
+      this.toastService.show('Failed to read PGN file', 'error');
+    };
+    reader.readAsText(file);
+    input.value = '';
+  }
+
+  deleteStudy(event: MouseEvent, study: Study) {
+    event.stopPropagation();
+    event.preventDefault();
+
+    const dialogRef = this.dialog.open<boolean>(ConfirmDeleteDialogComponent, {
+      data: {
+        title: 'Delete PGN File',
+        message: `Are you sure you want to delete "${study.name}"? This action cannot be undone.`,
+        confirmText: 'Delete'
+      },
+      width: '400px',
+      maxWidth: '90vw',
+      backdropClass: ['bg-black/50']
+    });
+
+    dialogRef.closed.subscribe((confirmed) => {
+      if (confirmed) {
+        this.isLoading.set(true);
+        this.studyService.deleteStudy(study.id).subscribe({
+          next: () => {
+            this.isLoading.set(false);
+            this.toastService.show('PGN file deleted', 'success');
+            this.refreshTrigger.update(v => v + 1);
+          },
+          error: () => {
+            this.isLoading.set(false);
+            this.toastService.show('Failed to delete PGN file', 'error');
+          }
+        });
+      }
+    });
+  }
+
   createNewStudy() {
-    const dialogRef = this.dialog.open<{ name: string; visibility: string; category: string; orientation?: string }>(CreateStudyDialogComponent, {
+    const dialogRef = this.dialog.open<{ name: string; pgn?: string; visibility?: string; category?: string; orientation?: string }>(CreateStudyDialogComponent, {
       width: '450px',
       maxWidth: '95vw',
       backdropClass: ['bg-black/50'],
     });
 
     dialogRef.closed.subscribe((result) => {
-      if (result && result.name) {
-        this.studyService.createStudy(result.name, '', result.visibility, result.category, result.orientation || 'white').subscribe((res) => {
-          this.router.navigate(['/study', res.data.id]);
+      if (result && (result.name || result.pgn)) {
+        this.isLoading.set(true);
+        this.studyService.createStudy(
+          result.name || 'Untitled Study',
+          '',
+          result.visibility || 'private',
+          result.category || 'general',
+          result.orientation || 'white',
+          result.pgn
+        ).subscribe({
+          next: (res) => {
+            this.isLoading.set(false);
+            this.router.navigate(['/study', res.data.id]);
+          },
+          error: (err) => {
+            this.isLoading.set(false);
+            this.toastService.show('Failed to create study', 'error');
+          }
         });
       }
     });

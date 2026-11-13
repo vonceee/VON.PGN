@@ -1,10 +1,11 @@
 import { Component, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { BottomSheetDirective } from '../../../directives/bottom-sheet.directive';
 
 @Component({
   selector: 'app-confirm-delete-modal',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, BottomSheetDirective],
   templateUrl: './confirm-delete-modal.component.html',
 })
 export class ConfirmDeleteModalComponent {

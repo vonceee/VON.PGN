@@ -79,6 +79,7 @@ export class StudyFacade {
   boardInteractive = this.nav.boardInteractive;
   openingName = this.nav.openingName;
   openingEco = this.nav.openingEco;
+  hasNextChapter = this.nav.hasNextChapter;
 
   // Engine states (delegated from StudyEngineFacade)
   isEngineActive = this.engine.isEngineActive;

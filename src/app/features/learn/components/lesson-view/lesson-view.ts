@@ -11,9 +11,6 @@ import {
   SimpleChanges,
   OnInit,
   inject,
-  HostListener,
-  NgZone,
-  ChangeDetectorRef,
   signal,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -37,8 +34,6 @@ export class LessonView implements AfterViewInit, OnDestroy, OnChanges, OnInit {
   toastService = inject(ToastService);
   lessonService = inject(LessonService);
   router = inject(Router);
-  ngZone = inject(NgZone);
-  cdr = inject(ChangeDetectorRef);
   @Input() courseData: Course | null = null;
   @Input() lessonData: LessonDetail | null = null;
   @Output() startCourse = new EventEmitter<string>();
@@ -49,23 +44,12 @@ export class LessonView implements AfterViewInit, OnDestroy, OnChanges, OnInit {
   @ViewChild('bottomTrigger') bottomTrigger!: ElementRef;
 
   private observer: IntersectionObserver | null = null;
-  private speechSynthesis: SpeechSynthesis | null = null;
-  private currentUtterance: SpeechSynthesisUtterance | null = null;
   isCompleted = false;
-  isSpeaking = signal(false);
-  isPaused = signal(false);
   isTransitioning = signal(false);
 
   ngOnInit() {
     if (this.authService.isAuthenticated() && !this.userService.currentUser()) {
       this.userService.loadMyProfile().subscribe();
-    }
-
-    if (typeof window !== 'undefined' && window.speechSynthesis) {
-      this.loadVoices();
-      if (window.speechSynthesis.onvoiceschanged !== undefined) {
-        window.speechSynthesis.onvoiceschanged = () => this.loadVoices();
-      }
     }
 
     if (this.lessonService.allCourses().length === 0) {
@@ -234,161 +218,8 @@ export class LessonView implements AfterViewInit, OnDestroy, OnChanges, OnInit {
     return this.courseData?.prerequisites ?? ['none']; // TODO
   }
 
-  @HostListener('window:beforeunload')
-  onBeforeUnload() {
-    this.stopSpeaking();
-  }
-
   ngOnDestroy() {
     this.observer?.disconnect();
-    this.stopSpeaking();
-  }
-
-  /**
-   * Functions for Read Aloud
-   */
-  availableVoices = signal<SpeechSynthesisVoice[]>([]);
-  selectedVoiceURI = signal<string>('');
-  playbackRates: number[] = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
-  playbackRate = signal<number>(1.0);
-  activeBlockIndex = signal<number>(-1);
-  isSettingsOpen = signal(false);
-
-  toggleSettings() {
-    this.isSettingsOpen.update((v) => !v);
-  }
-
-  loadVoices() {
-    this.availableVoices.set(window.speechSynthesis.getVoices());
-    if (this.availableVoices().length > 0 && !this.selectedVoiceURI()) {
-      const defaultVoice =
-        this.availableVoices().find((v) => v.lang.startsWith('en') && v.name.includes('Google')) ||
-        this.availableVoices().find((v) => v.lang.startsWith('en')) ||
-        this.availableVoices()[0];
-      this.selectedVoiceURI.set(defaultVoice.voiceURI);
-    }
-  }
-
-  onVoiceChange(event: Event) {
-    const target = event.target as HTMLSelectElement;
-    this.selectedVoiceURI.set(target.value);
-    if (this.isSpeaking() && !this.isPaused()) {
-      this.readFromBlock(this.activeBlockIndex() !== -1 ? this.activeBlockIndex() : 0);
-    }
-  }
-
-  onRateChange(event: Event) {
-    const target = event.target as HTMLSelectElement;
-    this.playbackRate.set(parseFloat(target.value));
-    if (this.isSpeaking() && !this.isPaused()) {
-      this.readFromBlock(this.activeBlockIndex() !== -1 ? this.activeBlockIndex() : 0);
-    }
-  }
-
-  toggleReadAloud() {
-    if (this.isSpeaking() && !this.isPaused()) {
-      this.pauseSpeaking();
-    } else if (this.isPaused()) {
-      this.resumeSpeaking();
-    } else {
-      this.readFromBlock(0);
-    }
-  }
-
-  readFromBlock(startIndex: number) {
-    if (!this.lessonData?.contentBlocks) return;
-    this.stopSpeaking();
-    this.isSpeaking.set(true);
-    this.isPaused.set(false);
-    this.playBlockRecursive(startIndex);
-  }
-
-  private playBlockRecursive(index: number) {
-    if (!this.lessonData?.contentBlocks || index >= this.lessonData.contentBlocks.length) {
-      this.finishReading();
-      return;
-    }
-
-    const block = this.lessonData.contentBlocks[index];
-    if (block.type !== 'text' || !block.content) {
-      // Skip non-text blocks
-      this.playBlockRecursive(index + 1);
-      return;
-    }
-
-    const textContent = this.stripHtml(block.content).trim();
-    if (!textContent) {
-      this.playBlockRecursive(index + 1);
-      return;
-    }
-
-    this.activeBlockIndex.set(index);
-    this.cdr.detectChanges();
-    
-    this.speechSynthesis = window.speechSynthesis;
-
-    this.currentUtterance = new SpeechSynthesisUtterance(textContent);
-    this.currentUtterance.lang = 'en-US';
-    this.currentUtterance.rate = this.playbackRate();
-
-    if (this.selectedVoiceURI()) {
-      const voice = this.availableVoices().find((v) => v.voiceURI === this.selectedVoiceURI());
-      if (voice) {
-        this.currentUtterance.voice = voice;
-      }
-    }
-
-    this.currentUtterance.onend = () => {
-      this.ngZone.run(() => {
-        // Only proceed if we are still marked as speaking and this is the active block
-        if (this.isSpeaking() && this.activeBlockIndex() === index) {
-          this.playBlockRecursive(index + 1);
-        }
-      });
-    };
-
-    this.currentUtterance.onerror = (e) => {
-      this.ngZone.run(() => {
-        console.error('SpeechSynthesis error:', e);
-        if (e.error !== 'canceled' && e.error !== 'interrupted') {
-          this.finishReading();
-        }
-      });
-    };
-
-    this.speechSynthesis.speak(this.currentUtterance);
-  }
-
-  private finishReading() {
-    this.isSpeaking.set(false);
-    this.isPaused.set(false);
-    this.activeBlockIndex.set(-1);
-    this.currentUtterance = null;
-    this.cdr.detectChanges();
-  }
-
-  private pauseSpeaking() {
-    if (this.speechSynthesis) {
-      this.speechSynthesis.pause();
-      this.isPaused.set(true);
-      this.cdr.detectChanges();
-    }
-  }
-
-  private resumeSpeaking() {
-    if (this.speechSynthesis) {
-      this.speechSynthesis.resume();
-      this.isPaused.set(false);
-      this.cdr.detectChanges();
-    }
-  }
-
-  stopSpeaking() {
-    if (this.speechSynthesis) {
-      this.speechSynthesis.cancel();
-      this.speechSynthesis = null;
-    }
-    this.finishReading();
   }
 
   private stripHtml(html: string): string {

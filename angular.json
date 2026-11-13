@@ -38,8 +38,6 @@
               "node_modules/chessground/assets/chessground.cburnett.css",
               "src/styles.css"
             ],
-            "server": "src/main.server.ts",
-            "outputMode": "server",
             "security": {
               "allowedHosts": [
                 "localhost",
@@ -49,10 +47,6 @@
                 "vonchess.net",
                 "www.vonchess.net"
               ]
-            },
-            "ssr": {
-              "entry": "src/server.ts",
-              "experimentalPlatform": "neutral"
             },
             "allowedCommonJsDependencies": [
               "debug",
@@ -80,11 +74,16 @@
               "string_decoder",
               "os",
               "tty"
-            ],
-            "prerender": false
+            ]
           },
           "configurations": {
             "production": {
+              "server": "src/main.server.ts",
+              "outputMode": "server",
+              "ssr": {
+                "entry": "src/server.ts",
+                "experimentalPlatform": "neutral"
+              },
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
@@ -103,9 +102,23 @@
                   "maximumError": "16kB"
                 }
               ],
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": true
+                },
+                "fonts": false
+              },
               "outputHashing": "all"
             },
             "staging": {
+              "server": "src/main.server.ts",
+              "outputMode": "server",
+              "ssr": {
+                "entry": "src/server.ts",
+                "experimentalPlatform": "neutral"
+              },
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
@@ -115,6 +128,25 @@
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": true
+            },
+            "mobile": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.mobile.ts"
+                }
+              ],
+              "baseHref": "/",
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": false
+              },
+              "outputHashing": "all",
+              "sourceMap": false
             },
             "development": {
               "optimization": false,
@@ -132,6 +164,9 @@
             },
             "staging": {
               "buildTarget": "vonchess:build:staging"
+            },
+            "mobile": {
+              "buildTarget": "vonchess:build:mobile"
             },
             "development": {
               "buildTarget": "vonchess:build:development"

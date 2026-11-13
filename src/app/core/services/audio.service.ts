@@ -1,5 +1,6 @@
 import { Injectable, inject, PLATFORM_ID, signal, effect } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { MobileDeviceService } from './mobile-device.service';
 
 export type SoundTheme = 'standard';
 
@@ -18,15 +19,14 @@ type SoundName =
 })
 export class AudioService {
   private platformId = inject(PLATFORM_ID);
+  private mobileDevice = inject(MobileDeviceService);
   private context: AudioContext | null = null;
   private buffers: Map<string, AudioBuffer> = new Map();
-  private voices: SpeechSynthesisVoice[] = [];
   private lastMatchFoundTime = 0;
 
   soundEnabled = signal<boolean>(true);
   soundTheme = signal<SoundTheme>('standard');
   sfxVolume = signal<number>(0.5);
-  ttsVolume = signal<number>(0.5);
   private failedAssets = new Set<string>();
 
   constructor() {
@@ -51,13 +51,6 @@ export class AudioService {
       if (!this.isBrowser) return;
       this.safeSave('sfx_volume', String(this.sfxVolume()));
     });
-
-    effect(() => {
-      if (!this.isBrowser) return;
-      this.safeSave('tts_volume', String(this.ttsVolume()));
-    });
-
-    this.loadVoices();
   }
 
   private get isBrowser(): boolean {
@@ -86,12 +79,6 @@ export class AudioService {
       const parsed = parseFloat(savedSfxVolume);
       if (!isNaN(parsed)) this.sfxVolume.set(Math.max(0, Math.min(1, parsed)));
     }
-
-    const savedTtsVolume = localStorage.getItem('tts_volume');
-    if (savedTtsVolume !== null) {
-      const parsed = parseFloat(savedTtsVolume);
-      if (!isNaN(parsed)) this.ttsVolume.set(Math.max(0, Math.min(1, parsed)));
-    }
   }
 
   private safeSave(key: string, value: string): void {
@@ -99,17 +86,6 @@ export class AudioService {
       localStorage.setItem(key, value);
     } catch (e) {
       console.warn(`Could not save setting ${key} to localStorage`, e);
-    }
-  }
-
-  private loadVoices(): void {
-    if (!this.isBrowser) return;
-    const load = () => {
-      this.voices = window.speechSynthesis.getVoices();
-    };
-    load();
-    if (this.voices.length === 0) {
-      window.speechSynthesis.addEventListener('voiceschanged', load, { once: true });
     }
   }
 
@@ -166,30 +142,18 @@ export class AudioService {
     source.start(0);
   }
 
-  private speakWithTTS(text: string): void {
-    if (!this.isBrowser || !this.soundEnabled()) return;
-
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.volume = this.ttsVolume();
-    utterance.lang = 'en-US';
-
-    const preferredVoice = this.voices.find(v => v.lang.startsWith('en') && v.name.includes('Female')) 
-                        || this.voices.find(v => v.lang.startsWith('en'));
-    
-    utterance.voice = preferredVoice || null;
-    window.speechSynthesis.speak(utterance);
-  }
-
   /**
    * Intelligently plays the correct sound for a chess move.
    */
   async playChessMove(move: { san: string; flags: string }): Promise<void> {
     if (move.san.includes('#')) {
+      this.mobileDevice.hapticCheck();
       await this.playBoardEnd();
     } else if (move.flags.includes('c') || move.flags.includes('e')) {
+      this.mobileDevice.hapticCapture();
       await this.play('Capture');
     } else {
+      this.mobileDevice.hapticMove();
       await this.play('Move');
     }
   }
@@ -199,6 +163,7 @@ export class AudioService {
   }
 
   playBoardEnd(): void {
+    this.mobileDevice.hapticCheck();
     this.play('GenericNotify');
   }
 
@@ -211,7 +176,6 @@ export class AudioService {
     if (now - this.lastMatchFoundTime < 3000) return;
     this.lastMatchFoundTime = now;
     this.playBoardStart();
-    this.speakWithTTS('Match Found');
   }
 
   playNotification(): void {
@@ -236,27 +200,32 @@ export class AudioService {
     this.sfxVolume.set(Math.max(0, Math.min(1, volume)));
   }
 
-  setTtsVolume(volume: number): void {
-    this.ttsVolume.set(Math.max(0, Math.min(1, volume)));
-  }
-
   /**
    * Simple move sound playback based on SAN string.
    */
   playMoveSound(san: string | null | undefined): void {
     if (!san) {
+      this.mobileDevice.hapticMove();
       this.play('Move');
       return;
     }
-    if (san.includes('#')) this.playBoardEnd();
-    else if (san.includes('x')) this.play('Capture');
-    else this.play('Move');
+    if (san.includes('#') || san.includes('+')) {
+      this.mobileDevice.hapticCheck();
+      this.playBoardEnd();
+    } else if (san.includes('x')) {
+      this.mobileDevice.hapticCapture();
+      this.play('Capture');
+    } else {
+      this.mobileDevice.hapticMove();
+      this.play('Move');
+    }
   }
 
   /**
    * Specifically for UI navigation (arrow keys, notation clicks).
    */
   playNavigationSound(): void {
+    this.mobileDevice.hapticMove();
     this.play('Move');
   }
 }

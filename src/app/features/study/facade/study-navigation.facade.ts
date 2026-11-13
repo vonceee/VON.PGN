@@ -101,6 +101,14 @@ export class StudyNavigationFacade {
   activeSection = signal<'chapters' | 'add-chapter' | 'settings' | 'members' | 'chat' | 'export' | 'annotate'>('chapters');
   splitSection = signal<'chat' | null>(null);
 
+  hasNextChapter = computed(() => {
+    const s = this.study();
+    const current = this.currentChapter();
+    if (!s || !s.chapters || !current) return false;
+    const currentIndex = s.chapters.findIndex((c) => String(c.id) === String(current.id));
+    return currentIndex !== -1 && currentIndex < s.chapters.length - 1;
+  });
+
   private lastChapterId: number | null = null;
   private lastChapterOrientation: 'white' | 'black' | null = null;
 
@@ -601,6 +609,10 @@ export class StudyNavigationFacade {
   }
 
   onNodeClicked(node: MoveNode) {
+    this.navigateToNode(node);
+  }
+
+  navigateToNode(node: MoveNode) {
     if (this.studyService.isClassActive() && this.studyService.hasJoinedClass() && !this.studyService.hasBoardControl()) return;
     this.updateCurrentPosition(node);
     this.remoteShapes.set([]);
@@ -982,7 +994,7 @@ export class StudyNavigationFacade {
     const current = this.currentChapter();
     if (!s || !s.chapters || !current) return;
 
-    const currentIndex = s.chapters.findIndex((c) => c.id === current.id);
+    const currentIndex = s.chapters.findIndex((c) => String(c.id) === String(current.id));
     if (currentIndex !== -1 && currentIndex < s.chapters.length - 1) {
       const nextChap = s.chapters[currentIndex + 1];
       this.selectChapter(nextChap);
@@ -994,7 +1006,7 @@ export class StudyNavigationFacade {
     const current = this.currentChapter();
     if (!s || !s.chapters || !current) return;
 
-    const currentIndex = s.chapters.findIndex((c) => c.id === current.id);
+    const currentIndex = s.chapters.findIndex((c) => String(c.id) === String(current.id));
     if (currentIndex > 0) {
       const prevChap = s.chapters[currentIndex - 1];
       this.selectChapter(prevChap);

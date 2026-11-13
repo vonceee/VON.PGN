@@ -1,5 +1,7 @@
 export const environment = {
   production: true,
+  isMobile: false,
+  offlineMode: false,
   apiUrl: 'https://von-pgn-be.onrender.com/api',
   chessMicroserviceUrl: 'https://von-pgn-microservice.onrender.com',
   lichessToken: '',

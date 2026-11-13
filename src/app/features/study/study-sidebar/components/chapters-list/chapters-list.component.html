@@ -1,9 +1,9 @@
 <div
   class="relative w-full flex items-center justify-between shrink-0 before:absolute before:top-0 before:h-px before:left-[-100vw] before:right-0 before:bg-slate-200/90 before:pointer-events-none after:absolute after:bottom-0 after:h-px after:left-[-100vw] after:right-0 after:bg-slate-200/90 after:pointer-events-none">
 
-  <span class="mx-4 font-mono text-sm/7 font-medium tracking-widest text-gray-500 uppercase">Chapters</span>
+  <span class="mx-4 font-mono text-sm/7 font-medium tracking-widest text-gray-500 uppercase">{{ isOfflineMode ? 'Games' : 'Chapters' }}</span>
   <div class="flex items-center gap-1">
-    @if (canEdit()) {
+    @if (canEdit() && !isOfflineMode) {
     <button type="button" (click)="addChapterClicked.emit()" title="Add chapter"
       class="p-1.5 transition-colors cursor-pointer hover:bg-slate-100 flex items-center justify-center text-slate-600 hover:text-slate-900">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
@@ -18,11 +18,13 @@
       <ng-icon name="heroArrowDownTraySolid" class="size-4"></ng-icon>
     </button>
     }
+    @if (!isOfflineMode) {
     <button type="button" (click)="membersClicked.emit()" title="Study Members"
       class="p-1.5 transition-colors cursor-pointer hover:bg-slate-100 flex items-center justify-center text-slate-600 hover:text-slate-900">
       <ng-icon name="heroUsersSolid" class="size-4"></ng-icon>
     </button>
-    @if (isOwner()) {
+    }
+    @if (isOwner() && !isOfflineMode) {
     <button type="button" (click)="settingsClicked.emit()" title="Study Settings"
       class="p-1.5 transition-colors cursor-pointer hover:bg-slate-100 flex items-center justify-center text-slate-600 hover:text-slate-900">
       <ng-icon name="heroCog6ToothSolid" class="size-4"></ng-icon>
@@ -34,14 +36,14 @@
 <nav #scrollContainer class="flex flex-col flex-1 overflow-y-auto min-h-[160px]">
   <div
     cdkDropList
-    [cdkDropListDisabled]="!canEdit()"
+    [cdkDropListDisabled]="!canEdit() || isOfflineMode"
     (cdkDropListDropped)="onDrop($event)"
     class="flex-1 flex flex-col divide-y divide-slate-200/90">
     @for (chap of paginatedChapters(); track chap.id; let idx = $index) {
     <div
       cdkDrag
       [cdkDragData]="chap"
-      [cdkDragDisabled]="!canEdit()"
+      [cdkDragDisabled]="!canEdit() || isOfflineMode"
       role="button"
       tabindex="0"
       (keydown.enter)="selectChapter(chap)"
@@ -57,7 +59,7 @@
       <div class="absolute left-0 top-0 bottom-0 w-0.5 bg-blue-600"></div>
       }
       <div class="flex items-center gap-1.5 min-w-0">
-        @if (canEdit()) {
+        @if (canEdit() && !isOfflineMode) {
         <div
           cdkDragHandle
           (click)="$event.stopPropagation()"
@@ -74,16 +76,34 @@
         <span class="text-sm truncate">
           {{ chap.name }}
         </span>
+        @if (chap.pgn_tags?.['Result']; as result) {
+        <span class="text-xs font-mono font-medium text-slate-500 shrink-0 ml-1.5">
+          {{ result }}
+        </span>
+        }
       </div>
 
       <div class="flex items-center gap-4 shrink-0 ml-2">
-        @if (canEdit()) {
+        @if (canEdit() && !isOfflineMode) {
         <button type="button" (click)="onEditChapter($event, chap)" class="text-xs hover:underline cursor-pointer text-slate-500 hover:text-slate-800">Edit</button>
         }
       </div>
     </div>
     }
   </div>
+
+  @if (canEdit() && !isOfflineMode) {
+  <div class="p-3 border-t border-slate-100 shrink-0">
+    <button type="button" (click)="addChapterClicked.emit()"
+      class="w-full py-2.5 px-4 rounded-xl border border-dashed border-slate-300 hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 active:scale-[0.99] flex items-center justify-center gap-2 text-sm font-medium text-slate-700 transition-all cursor-pointer">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" class="size-4 text-slate-600">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      <span>Add chapter</span>
+    </button>
+  </div>
+  }
 </nav>
 
 @if (totalPages() > 1) {
@@ -97,29 +117,20 @@
   </div>
 
   <!-- Right Side: Pagination Navigation Controls -->
-  <div class="flex items-center gap-1 shrink-0">
+  <div class="flex items-center gap-1.5 shrink-0">
     <button (click)="prevPage()" [disabled]="currentPage() === 1"
-      class="p-1 rounded text-slate-600 hover:bg-slate-200 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
+      class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-800 hover:text-slate-950 hover:bg-slate-200/80 active:bg-slate-300 active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-all"
       title="Previous page" aria-label="Previous page">
-      <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+      <svg class="size-4 text-slate-800" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor">
+        <path d="M15.75 19.5 8.25 12l7.5-7.5" />
       </svg>
     </button>
 
-    <div class="relative inline-flex items-center">
-      <select [value]="currentPage()" (change)="onPageSelect($event)"
-        class="text-xs bg-white border border-slate-200 rounded px-1.5 py-0.5 text-slate-700 cursor-pointer focus:outline-none focus:border-blue-600 font-medium">
-        @for (opt of pageOptions(); track opt.page) {
-        <option [value]="opt.page">{{ opt.label }}</option>
-        }
-      </select>
-    </div>
-
     <button (click)="nextPage()" [disabled]="currentPage() === totalPages()"
-      class="p-1 rounded text-slate-600 hover:bg-slate-200 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
+      class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-800 hover:text-slate-950 hover:bg-slate-200/80 active:bg-slate-300 active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-all"
       title="Next page" aria-label="Next page">
-      <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+      <svg class="size-4 text-slate-800" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor">
+        <path d="m8.25 4.5 7.5 7.5-7.5 7.5" />
       </svg>
     </button>
   </div>

@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { MoveNode, GLYPH_MAPPING } from '../../../../core/models/study.model';
-import { buildTreeFromMoves, findNodeContext } from '../../../../core/utils/chess-tree.utils';
+import { buildTreeFromMoves, findNodeContext, findPathToFen } from '../../../../core/utils/chess-tree.utils';
 import { AudioService } from '../../../../core/services/audio.service';
 
 @Component({
@@ -24,15 +24,15 @@ import { AudioService } from '../../../../core/services/audio.service';
   styles: [
     `
       .notation-glyph-badge {
-        min-width: 20px;
-        height: 18px;
-        padding: 0 4px;
-        border-radius: 4px;
+        min-width: 16px;
+        height: 15px;
+        padding: 0 3px;
+        border-radius: 3px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         font-family: 'Outfit', 'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-        font-size: 11px;
+        font-size: 9.5px;
         font-weight: 900;
         font-style: italic;
         letter-spacing: -0.04em;
@@ -126,7 +126,7 @@ export class MoveNotationComponent {
   // Legacy Flat Moves (Used by everything else)
   moves = input<string[]>([]);
 
-  layout = input<'grid' | 'inline' | 'tree'>('inline');
+  layout = input<'grid' | 'inline' | 'tree' | 'single-line'>('inline');
 
   currentFen = input<string>('');
   initialFen = input<string>('');
@@ -174,16 +174,48 @@ export class MoveNotationComponent {
   }
 
   private scrollToActiveMove() {
-    const container = this.scrollContainer()?.nativeElement;
+    const container = this.scrollContainer()?.nativeElement as HTMLElement | undefined;
     if (!container) return;
 
-    const activeMove = container.querySelector('.active-move');
+    if (this.layout() === 'single-line') {
+      if (this.currentPly() <= this.initialPly()) {
+        container.scrollTo({ left: 0, behavior: 'smooth' });
+        return;
+      }
+      const activeMove = container.querySelector('.active-move') as HTMLElement | null;
+      if (!activeMove) return;
 
-    if (activeMove) {
-      activeMove.scrollIntoView({
+      const containerRect = container.getBoundingClientRect();
+      const activeRect = activeMove.getBoundingClientRect();
+      const relativeLeft = activeRect.left - containerRect.left;
+      const targetLeft = container.scrollLeft + relativeLeft - container.clientWidth / 2 + activeRect.width / 2;
+      container.scrollTo({
+        left: Math.max(0, targetLeft),
         behavior: 'smooth',
-        block: 'nearest',
-        inline: 'nearest',
+      });
+      return;
+    }
+
+    if (container.clientHeight <= 0) return;
+
+    const activeMove = container.querySelector('.active-move') as HTMLElement | null;
+    if (!activeMove) return;
+
+    const containerRect = container.getBoundingClientRect();
+    const activeRect = activeMove.getBoundingClientRect();
+
+    const relativeTop = activeRect.top - containerRect.top;
+    const relativeBottom = activeRect.bottom - containerRect.top;
+
+    if (relativeTop < 0) {
+      container.scrollTo({
+        top: Math.max(0, container.scrollTop + relativeTop - 8),
+        behavior: 'smooth',
+      });
+    } else if (relativeBottom > container.clientHeight) {
+      container.scrollTo({
+        top: container.scrollTop + (relativeBottom - container.clientHeight) + 8,
+        behavior: 'smooth',
       });
     }
   }
@@ -264,6 +296,59 @@ export class MoveNotationComponent {
 
     return rows;
   });
+
+  singleLineTurns = computed(() => {
+    const tree = this.effectiveTree();
+    if (tree.length === 0) return [];
+
+    let nodesToDisplay = tree;
+    const currentFen = this.currentFen();
+    if (currentFen && this.isSubvariationActive()) {
+      const pathToCurrent = findPathToFen(tree, currentFen);
+      if (pathToCurrent && pathToCurrent.length > 0) {
+        const continuation = this.findContinuationPathRecursive(tree, currentFen);
+        const remaining = continuation
+          ? continuation.slice(continuation.findIndex((n) => n.fen === currentFen) + 1)
+          : [];
+        nodesToDisplay = [...pathToCurrent, ...remaining];
+      }
+    }
+
+    const turnsMap = new Map<number, { moveNumber: number; white?: MoveNode; black?: MoveNode }>();
+    nodesToDisplay.forEach((node) => {
+      const isWhite = node.ply % 2 !== 0;
+      const moveNumber = isWhite ? (node.ply + 1) / 2 : node.ply / 2;
+      let turn = turnsMap.get(moveNumber);
+      if (!turn) {
+        turn = { moveNumber };
+        turnsMap.set(moveNumber, turn);
+      }
+      if (isWhite) {
+        turn.white = node;
+      } else {
+        turn.black = node;
+      }
+    });
+
+    const sortedMoveNumbers = Array.from(turnsMap.keys()).sort((a, b) => a - b);
+    return sortedMoveNumbers.map((num) => turnsMap.get(num)!);
+  });
+
+  formatPieceSan(san?: string): { piece?: string; text: string } {
+    if (!san) return { text: '' };
+    const first = san[0];
+    const pieceMap: Record<string, string> = {
+      N: '♘',
+      B: '♗',
+      R: '♖',
+      Q: '♕',
+      K: '♔',
+    };
+    if (pieceMap[first]) {
+      return { piece: pieceMap[first], text: san.slice(1) };
+    }
+    return { text: san };
+  }
 
   // Determine current navigation context (successors and parent)
   navigationCtx = computed(() => {

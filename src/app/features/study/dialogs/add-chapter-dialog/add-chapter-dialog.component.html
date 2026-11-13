@@ -1,0 +1,55 @@
+<div appBottomSheet [dialogRef]="dialogRef" class="bg-white rounded-t-3xl md:rounded-4xl max-w-xl w-full flex flex-col gap-1.5 relative overflow-hidden">
+  <!-- Top Drag Handle for Mobile -->
+  <div class="w-10 h-1.5 bg-slate-300 rounded-full mx-auto mt-3 mb-1 shrink-0 md:hidden cursor-grab"></div>
+
+  <div class="p-6 md:p-8 md:pb-0 pb-0 flex items-center shrink-0">
+    <h2 class="text-xl md:text-2xl font-semibold text-slate-900">Add Chapter</h2>
+  </div>
+
+  <div class="flex-1 p-6 md:p-8 pt-4 md:pt-5 flex flex-col gap-5 overflow-y-auto">
+
+    <!-- Chapter Name -->
+    <app-text-input id="chapter_name" label="Chapter name" [(ngModel)]="name" [maxlength]="100"
+      placeholder="e.g. Chapter 2" [autofocus]="true" (enter)="onSubmit()" class="w-full" />
+
+    <!-- Import PGN Section -->
+    <div class="flex flex-col gap-2">
+      <div class="flex items-center justify-between">
+        <label class="text-xs font-semibold text-slate-700 uppercase tracking-wider">
+          Import PGN (Optional)
+        </label>
+        <button type="button" (click)="fileInput.click()" [disabled]="isReadingFile()"
+          class="text-xs font-medium text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-1 cursor-pointer disabled:opacity-50">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-3.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+          </svg>
+          <span>{{ isReadingFile() ? 'Loading...' : (fileName() ? fileName() : 'Choose .pgn file') }}</span>
+        </button>
+        <input #fileInput type="file" (change)="onFileSelected($event)" class="hidden" accept=".pgn,.txt,text/plain,application/x-chess-pgn,application/octet-stream,*/*">
+      </div>
+
+      <textarea [ngModel]="pgn()" (ngModelChange)="pgn.set($event)" rows="5"
+        placeholder="Paste PGN here..."
+        class="w-full p-3.5 rounded-2xl text-xs font-mono border border-slate-200 bg-slate-50/60 outline-none resize-none placeholder:text-slate-400 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 transition-all"></textarea>
+      
+      <p class="text-[11px] text-slate-500">
+        Leave empty to start from the initial position, or paste/choose a PGN file.
+      </p>
+    </div>
+  </div>
+
+  <!-- Dialog Footer -->
+  <div class="p-6 md:p-8 pt-2 md:pt-4 flex gap-3 w-full shrink-0 justify-end border-t border-slate-100">
+    <button
+      class="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-white border border-slate-200 font-medium text-[15px] leading-5 hover:bg-slate-50 active:scale-95 transition-all flex-1 md:flex-initial cursor-pointer"
+      (click)="dialogRef.close()">
+      Cancel
+    </button>
+    <button
+      class="inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-slate-900 text-white font-medium text-[15px] leading-5 cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed flex-1 md:flex-initial transition-all"
+      (click)="onSubmit()" [disabled]="!name().trim() && !pgn().trim()">
+      Add chapter
+    </button>
+  </div>
+</div>
+
