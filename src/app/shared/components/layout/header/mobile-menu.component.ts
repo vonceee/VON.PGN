@@ -188,7 +188,6 @@ export class MobileMenuComponent {
       links: [
         { path: '/tactics', label: 'Tactics' },
         { path: '/study/drills', label: 'Opening drills' },
-        { path: '/bughouse', label: 'Bughouse' },
       ],
     },
     {

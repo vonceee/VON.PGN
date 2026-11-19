@@ -2,7 +2,6 @@ import { Injectable, inject, PLATFORM_ID, NgZone } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
-import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { App } from '@capacitor/app';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { KeepAwake } from '@capacitor-community/keep-awake';
@@ -110,32 +109,11 @@ export class MobileDeviceService {
     });
   }
 
-  async hapticMove(): Promise<void> {
-    if (!this.isNative) return;
-    try {
-      await Haptics.impact({ style: ImpactStyle.Light });
-    } catch (e) {
-      console.warn('[MobileDeviceService] Haptic move error:', e);
-    }
-  }
+  async hapticMove(): Promise<void> {}
 
-  async hapticCapture(): Promise<void> {
-    if (!this.isNative) return;
-    try {
-      await Haptics.impact({ style: ImpactStyle.Medium });
-    } catch (e) {
-      console.warn('[MobileDeviceService] Haptic capture error:', e);
-    }
-  }
+  async hapticCapture(): Promise<void> {}
 
-  async hapticCheck(): Promise<void> {
-    if (!this.isNative) return;
-    try {
-      await Haptics.notification({ type: NotificationType.Warning });
-    } catch (e) {
-      console.warn('[MobileDeviceService] Haptic check error:', e);
-    }
-  }
+  async hapticCheck(): Promise<void> {}
 
   async keepAwake(): Promise<void> {
     if (!this.isNative) return;

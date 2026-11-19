@@ -21,7 +21,7 @@ import { GameMetadataComponent } from './components/game-metadata/game-metadata.
 import { StudyExportComponent } from './components/study-export/study-export.component';
 import { StudyChatComponent } from '../study-chat/study-chat.component';
 import { StudyAnnotateComponent } from './components/study-annotate/study-annotate.component';
-import { environment } from '../../../../environments/environment';
+import { CapabilitiesService } from '../../../core/services/capabilities.service';
 
 export type SidebarSection = 'chapters' | 'add-chapter' | 'chat' | 'export' | 'annotate';
 
@@ -44,7 +44,8 @@ export type SidebarSection = 'chapters' | 'add-chapter' | 'chat' | 'export' | 'a
   }
 })
 export class StudySidebarComponent {
-  isOfflineMode = (environment as any).offlineMode;
+  public capabilities = inject(CapabilitiesService);
+  isOfflineMode = this.capabilities.isOfflineMode();
   private studyService = inject(StudyService);
   private dialog = inject(Dialog);
   private toastService = inject(ToastService);

@@ -1,4 +1,6 @@
-export const environment = {
+import { AppEnvironment } from './environment.model';
+
+export const environment: AppEnvironment = {
   production: true, // matches prod build behavior (tree-shaking, AOT, etc.)
   isMobile: false,
   offlineMode: false,
@@ -10,3 +12,4 @@ export const environment = {
   reverbPort: 8080,
   reverbScheme: 'ws',
 };
+

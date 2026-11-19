@@ -5,11 +5,8 @@
 }
 
 <app-toast></app-toast>
-@if (!isOfflineMode) {
-  <app-bughouse-invite-toast></app-bughouse-invite-toast>
-}
 <router-outlet></router-outlet>
 
-@if (!isOfflineMode && databaseStatusService.isOffline()) {
+@if (capabilities.requiresBackendHealthCheck() && databaseStatusService.isOffline()) {
   <app-database-offline-overlay></app-database-offline-overlay>
 }

@@ -3,11 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap, of, concat } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { Study, StudyChapter } from '../models/study.model';
+import { StudyRepository } from '../models/study-repository.interface';
 
 @Injectable({
   providedIn: 'root',
 })
-export class StudyApiService {
+export class StudyApiService implements StudyRepository {
   private http = inject(HttpClient);
   private apiUrl = environment.apiUrl;
   private studiesCache = new Map<string, any>();
@@ -59,9 +60,14 @@ export class StudyApiService {
     description: string = '',
     visibility: string = 'public',
     category: string = 'general',
-    orientation: string = 'white'
+    orientation: string = 'white',
+    pgn?: string
   ): Observable<any> {
-    return this.http.post(`${this.apiUrl}/studies`, { name, description, visibility, category, orientation }).pipe(
+    const body: any = { name, description, visibility, category, orientation };
+    if (pgn) {
+      body.pgn = pgn;
+    }
+    return this.http.post(`${this.apiUrl}/studies`, body).pipe(
       tap(() => this.clearCache())
     );
   }
@@ -82,12 +88,16 @@ export class StudyApiService {
     return this.http.get<{ data: Study }>(`${this.apiUrl}/studies/${id}`);
   }
 
-  addChapter(studyId: number | string, name: string, fen?: string, orientation?: 'white' | 'black'): Observable<any> {
-    return this.http.post(`${this.apiUrl}/studies/${studyId}/chapters`, { 
+  addChapter(studyId: number | string, name: string, fen?: string, orientation?: 'white' | 'black', pgn?: string): Observable<any> {
+    const body: any = { 
       name, 
       initial_fen: fen,
       orientation: orientation 
-    });
+    };
+    if (pgn) {
+      body.pgn = pgn;
+    }
+    return this.http.post(`${this.apiUrl}/studies/${studyId}/chapters`, body);
   }
 
   updateChapter(studyId: number | string, chapterId: number, data: any, silent: boolean = true): Observable<any> {

@@ -1,4 +1,4 @@
-﻿import {
+import {
   Component,
   OnInit,
   OnDestroy,
@@ -288,7 +288,7 @@ export class GameComponent implements OnInit, OnDestroy {
   }
 
   private onGameEnd(_o: ApiEnd): void {
-    this.audio.playBoardStart(); // use a distinct end sound when available
+    // Game-end audio removed per configuration
   }
 
   // ── Actions ─────────────────────────────────────────────────────────────

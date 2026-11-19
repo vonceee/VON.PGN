@@ -51,7 +51,7 @@ export class AuthService {
   private lastCredentials: LoginCredentials | null = null;
 
   initAuth() {
-    if ((environment as any).offlineMode) {
+    if (environment.offlineMode) {
       const offlineUser = {
         id: 1,
         uid: 'local-offline-user',

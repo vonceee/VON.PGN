@@ -29,7 +29,7 @@ import {
 import { FloatingCursorContainerDirective, FloatingCursorTriggerDirective } from '@shared/directives';
 import { FloatingCursorComponent, SelectComponent, SelectItem, TextInputComponent } from '@shared/ui';
 
-import { environment } from '../../../../environments/environment';
+import { CapabilitiesService } from '../../../core/services/capabilities.service';
 
 @Component({
   selector: 'app-study-list',
@@ -90,8 +90,9 @@ export class StudyListComponent implements OnInit {
 
 
 
-  public isOfflineMode = (environment as any).offlineMode;
-  activeTab = signal<'all' | 'my'>((environment as any).offlineMode ? 'my' : 'all');
+  public capabilities = inject(CapabilitiesService);
+  public isOfflineMode = this.capabilities.isOfflineMode();
+  activeTab = signal<'all' | 'my'>(this.capabilities.isOfflineMode() ? 'my' : 'all');
   isLoggedIn = signal(false);
   isLoading = signal(false);
   searchQuery = signal('');

@@ -1,10 +1,12 @@
-import { Component, OnInit, signal, inject, ChangeDetectionStrategy, PLATFORM_ID } from '@angular/core';
+import { Component, OnInit, signal, computed, inject, ChangeDetectionStrategy, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { Dialog } from '@angular/cdk/dialog';
 import { TacticsService, WoodpeckerSession } from '../../services/tactics.service';
-import { WoodpeckerExplanationModalComponent } from '../explanation-modal/woodpecker-explanation-modal.component';
-import { NgIconComponent, provideIcons } from '@ng-icons/core';
-import { heroInformationCircle } from '@ng-icons/heroicons/outline';
+import { CreateWoodpeckerDialogComponent } from '../dialogs/create-woodpecker-dialog/create-woodpecker-dialog.component';
+import { FloatingCursorContainerDirective } from '@shared/directives';
+import { FloatingCursorComponent, TextInputComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-woodpecker-dashboard',
@@ -12,11 +14,10 @@ import { heroInformationCircle } from '@ng-icons/heroicons/outline';
   imports: [
     CommonModule,
     RouterLink,
-    WoodpeckerExplanationModalComponent,
-    NgIconComponent,
-  ],
-  providers: [
-    provideIcons({ heroInformationCircle })
+    FormsModule,
+    TextInputComponent,
+    FloatingCursorContainerDirective,
+    FloatingCursorComponent,
   ],
   templateUrl: './woodpecker-dashboard.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,15 +25,55 @@ import { heroInformationCircle } from '@ng-icons/heroicons/outline';
 export class WoodpeckerDashboardComponent implements OnInit {
   private tacticsService = inject(TacticsService);
   private platformId = inject(PLATFORM_ID);
+  private dialog = inject(Dialog);
+
+  activeTab = signal<'active' | 'completed'>('active');
+  searchQuery = signal<string>('');
 
   sessions = signal<WoodpeckerSession[]>([]);
+
+  activeSessions = computed(() => {
+    const query = this.searchQuery().trim().toLowerCase();
+    const active = this.sessions().filter(s => s.status === 'active');
+    if (!query) return active;
+    return active.filter(s =>
+      s.name.toLowerCase().includes(query) ||
+      (s.theme && s.theme.toLowerCase().includes(query)) ||
+      this.getThemeDisplayName(s.theme).toLowerCase().includes(query)
+    );
+  });
+
+  completedSessions = computed(() => {
+    const query = this.searchQuery().trim().toLowerCase();
+    const completed = this.sessions().filter(s => s.status !== 'active');
+    if (!query) return completed;
+    return completed.filter(s =>
+      s.name.toLowerCase().includes(query) ||
+      (s.theme && s.theme.toLowerCase().includes(query)) ||
+      this.getThemeDisplayName(s.theme).toLowerCase().includes(query)
+    );
+  });
+
   isLoading = signal<boolean>(true);
-  showExplanation = signal<boolean>(false);
   sessionToAbandon = signal<number | null>(null);
   sessionToDelete = signal<number | null>(null);
 
-  toggleExplanation() {
-    this.showExplanation.update(val => !val);
+  clearSearch() {
+    this.searchQuery.set('');
+  }
+
+  openCreateSessionDialog() {
+    const dialogRef = this.dialog.open(CreateWoodpeckerDialogComponent, {
+      width: '450px',
+      maxWidth: '95vw',
+      backdropClass: ['bg-black/50'],
+    });
+
+    dialogRef.closed.subscribe((created) => {
+      if (created) {
+        this.loadSessions();
+      }
+    });
   }
 
   ngOnInit() {

@@ -2,15 +2,14 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
 import { Header, FooterComponent } from '@shared/layout';
 import { LayoutService } from '../../../../core/services/layout.service';
+import { CapabilitiesService } from '../../../../core/services/capabilities.service';
 import { CommonModule } from '@angular/common';
 import { filter } from 'rxjs/operators';
-import { BughouseQueueComponent } from '../../../../features/bughouse/components/bughouse-queue/bughouse-queue.component';
-import { environment } from '../../../../../environments/environment';
 
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [RouterOutlet, Header, FooterComponent, CommonModule, BughouseQueueComponent],
+  imports: [RouterOutlet, Header, FooterComponent, CommonModule],
   templateUrl: './main-layout.html',
   styles: [
     `
@@ -26,7 +25,8 @@ export class MainLayoutComponent {
   public layoutService = inject(LayoutService);
   private router = inject(Router);
   public showFooter = signal(true);
-  public isOfflineMode = (environment as any).offlineMode;
+  public capabilities = inject(CapabilitiesService);
+  public isOfflineMode = this.capabilities.isOfflineMode();
   public currentUrl = signal('');
 
   public isStudyWorkspace = computed(() => {

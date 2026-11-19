@@ -337,7 +337,10 @@ export class StudyNavigationFacade {
       if (chapterIdChanged) {
         this.lastChapterId = Number(chapter.id);
         this.remoteShapes.set([]);
-        this.moveTree.set(buildTreeFromMoves(chapter.moves || [], chapter.initial_fen));
+        const sourceMoves = (chapter.move_tree && chapter.move_tree.length > 0)
+          ? chapter.move_tree
+          : (chapter.moves || []);
+        this.moveTree.set(buildTreeFromMoves(sourceMoves, chapter.initial_fen));
         this.updateCurrentPosition(null);
       }
     });

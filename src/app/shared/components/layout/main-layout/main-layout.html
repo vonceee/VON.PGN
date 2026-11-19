@@ -1,5 +1,5 @@
 <div class="h-full w-full flex flex-col overflow-hidden">
-  @if (!isOfflineMode) {
+  @if (capabilities.hasMainNavigation()) {
     <app-header class="w-full shrink-0 z-50"></app-header>
   }
   <main class="flex-1 w-full relative" [class.overflow-y-auto]="!isStudyWorkspace()" [class.overflow-hidden]="isStudyWorkspace()">
@@ -7,12 +7,9 @@
       <div class="w-full flex-1 mx-auto relative">
         <router-outlet></router-outlet>
       </div>
-      @if (showFooter() && !isOfflineMode) {
+      @if (showFooter() && capabilities.hasFooter()) {
         <app-footer class="w-full shrink-0"></app-footer>
       }
     </div>
   </main>
-  @if (!isOfflineMode) {
-    <app-bughouse-queue></app-bughouse-queue>
-  }
 </div>

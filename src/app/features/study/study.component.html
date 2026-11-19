@@ -1,4 +1,4 @@
-<div class="min-h-full md:absolute md:inset-0 flex flex-col relative overflow-x-hidden md:overflow-hidden bg-white">
+<div class="h-full md:absolute md:inset-0 flex flex-col relative overflow-hidden bg-white">
   <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
     <div class="tailwind-hero-glow"></div>
   </div>
@@ -46,7 +46,7 @@
 
             <!-- Center Column: Board & Player Info & Toolbar (Flanked by vertical borders) -->
             <div
-              class="flex flex-col items-center justify-between min-h-0 shrink-0 md:shrink md:h-full relative z-20 pb-28 md:pb-0 md:overflow-y-auto bg-white md:bg-slate-50/80 md:bg-[radial-gradient(#cbd5e1_1.25px,transparent_1.25px)] md:[background-size:20px_20px]">
+              class="flex flex-col items-center min-h-0 w-full h-full relative z-20 pb-0 overflow-hidden md:overflow-y-auto bg-white md:bg-slate-50/80 md:bg-[radial-gradient(#cbd5e1_1.25px,transparent_1.25px)] md:[background-size:20px_20px]">
 
               <!-- Dedicated Top Bar with Back Button & 3-Dot Menu -->
               @if (isMobileLayout() || isOfflineMode) {
@@ -118,9 +118,14 @@
 
               <!-- Single-Line Game Notation Ticker (Chess.com / Lichess style) -->
               <div class="w-full h-10 shrink-0 bg-white border-b border-slate-200/90 flex items-center relative z-30">
-                <app-move-notation class="w-full h-full" layout="single-line" [moveTree]="facade.moveTree()"
-                  [currentFen]="facade.currentFen()" [currentPly]="facade.currentPly()"
-                  [initialPly]="facade.initialPly()" [showNavigation]="false"
+                <app-move-notation class="w-full h-full" layout="single-line"
+                  [moveTree]="facade.moveTree()"
+                  [moves]="facade.currentChapter()?.moves || []"
+                  [initialFen]="facade.currentChapter()?.initial_fen || ''"
+                  [currentFen]="facade.currentFen()"
+                  [currentPly]="facade.currentPly()"
+                  [initialPly]="facade.initialPly()"
+                  [showNavigation]="false"
                   (nodeClicked)="facade.onNodeClicked($event)"
                   (navigate)="facade.onNavigateToPly($event)"></app-move-notation>
               </div>
@@ -157,9 +162,9 @@
               }
 
               <!-- Board Centering Container -->
-              <div class="flex-1 flex items-center justify-center p-0 md:p-6 w-full min-h-0 relative z-30">
+              <div class="w-full shrink-0 flex items-center justify-center p-0 md:p-6 min-h-0 relative z-30">
                 <div
-                  class="resize-none md:resize-x overflow-hidden aspect-square w-full md:w-auto min-w-0 md:min-w-[400px] flex items-center justify-center gap-0 mx-auto relative z-30"
+                  class="resize-none md:resize-x aspect-square w-full md:w-auto min-w-0 md:min-w-[400px] flex items-center justify-center gap-0 mx-auto relative z-30"
                   [style.width.px]="isMobileLayout() ? null : effectiveBoardSize()"
                   [style.maxWidth.px]="isMobileLayout() ? null : maxBoardSize()"
                   [style.maxHeight.px]="isMobileLayout() ? null : maxBoardSize()"
@@ -171,7 +176,7 @@
                   (mousemove)="(sidebar && sidebar.isBoardEditorActive()) ? rightEditor?.onBoardMouseMove($event) : null"
                   (mouseup)="(sidebar && sidebar.isBoardEditorActive()) ? rightEditor?.onBoardMouseUp() : null"
                   (mouseleave)="(sidebar && sidebar.isBoardEditorActive()) ? rightEditor?.onBoardMouseUp() : null">
-                  <app-chess-board #board [fluid]="true" [resizable]="false"
+                  <app-chess-board #board class="w-full h-full block" [fluid]="true" [resizable]="false"
                     [hideCoordinates]="isMobileLayout()"
                     [fen]="(sidebar && sidebar.isBoardEditorActive()) ? sidebar.getEditorFen() : facade.currentFen()"
                     [orientation]="(sidebar && sidebar.isBoardEditorActive()) ? sidebar.getEditorOrientation() : facade.boardOrientation()"
@@ -188,55 +193,29 @@
 
               <!-- Dedicated Mobile Move Annotations & Commentary Section -->
               @if (isMobileLayout() || isOfflineMode) {
-              <div class="w-full shrink-0 flex-1 min-h-[72px] max-h-56 overflow-y-auto px-4 py-3 bg-white border-t border-slate-200/90 pb-[max(5.5rem,calc(5rem+env(safe-area-inset-bottom,0px)))] md:hidden select-text">
+              <div class="w-full flex-1 min-h-0 overflow-y-auto px-4 py-3 pb-24 md:hidden select-text">
                 @if (facade.currentNode(); as activeNode) {
                   @let hasComments = (activeNode.comments && activeNode.comments.length > 0) || (activeNode.preComments && activeNode.preComments.length > 0);
-                  @let glyphInfo = getGlyphInfo(activeNode.glyphs);
 
-                  @if (hasComments || glyphInfo) {
-                  <div class="bg-amber-500/5 rounded-2xl p-3 border border-amber-500/15">
-                    <!-- Move Header with SAN and Glyphs -->
-                    <div class="flex items-center gap-2 mb-1.5">
-                      <span class="text-base font-bold font-mono text-slate-900">
-                        {{ getMoveNumberWithSan(activeNode) }}
-                      </span>
-                      @if (glyphInfo) {
-                        <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-900 font-sans">
-                          {{ glyphInfo.symbol }} {{ glyphInfo.name }}
-                        </span>
-                      }
-                    </div>
-
-                    <!-- Commentary text -->
+                  @if (hasComments) {
+                  <div class="space-y-2 text-sm text-slate-800 leading-relaxed font-sans">
                     @if (activeNode.preComments && activeNode.preComments.length > 0) {
                       @for (preComment of activeNode.preComments; track $index) {
-                      <div class="text-sm text-slate-700 leading-relaxed py-0.5 font-sans">
-                        {{ preComment }}
-                      </div>
+                      <p>{{ preComment }}</p>
                       }
                     }
                     @if (activeNode.comments && activeNode.comments.length > 0) {
                       @for (comment of activeNode.comments; track $index) {
-                      <div class="text-sm text-slate-700 leading-relaxed py-0.5 font-sans">
-                        {{ comment }}
-                      </div>
+                      <p>{{ comment }}</p>
                       }
                     }
-                  </div>
-                  } @else {
-                  <div class="flex items-center justify-between px-1 py-1 text-xs text-slate-400">
-                    <span class="font-mono font-medium text-slate-700">{{ getMoveNumberWithSan(activeNode) }}</span>
-                    <span>No annotations for this move</span>
                   </div>
                   }
                 } @else if (facade.moveTree().length > 0 && facade.moveTree()[0].preComments && facade.moveTree()[0].preComments!.length > 0) {
                   <!-- Root position introductory commentary -->
-                  <div class="bg-amber-500/5 rounded-2xl p-3 border border-amber-500/15">
-                    <span class="text-xs font-semibold tracking-wider uppercase text-amber-800 block mb-1">Game Notes</span>
+                  <div class="space-y-2 text-sm text-slate-800 leading-relaxed font-sans">
                     @for (note of facade.moveTree()[0].preComments!; track $index) {
-                    <div class="text-sm text-slate-700 leading-relaxed font-sans">
-                      {{ note }}
-                    </div>
+                    <p>{{ note }}</p>
                     }
                   </div>
                 }

@@ -3,6 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { Observable, from, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Study, StudyChapter, MoveNode } from '../../features/study/models/study.model';
+import { StudyRepository } from '../../features/study/models/study-repository.interface';
 import { parsePgnGames } from '../utils/chess-tree.utils';
 
 const LEGACY_STORAGE_KEY = 'von_offline_studies_db_v1';
@@ -14,7 +15,7 @@ const STARTING_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 @Injectable({
   providedIn: 'root',
 })
-export class OfflineStudyService {
+export class OfflineStudyService implements StudyRepository {
   private platformId = inject(PLATFORM_ID);
   private dbPromise: Promise<IDBDatabase> | null = null;
 
@@ -79,7 +80,14 @@ export class OfflineStudyService {
     }
   }
 
-  getStudies(): Observable<{ data: Study[] }> {
+  getStudies(
+    my?: boolean,
+    category?: string,
+    forceRefresh?: boolean,
+    search?: string,
+    sort?: string,
+    include?: string
+  ): Observable<{ data: Study[] }> {
     return from(
       this.getDb().then(
         (db) =>
@@ -172,7 +180,7 @@ export class OfflineStudyService {
               initial_fen: game.initialFen,
               current_fen: game.initialFen,
               orientation: game.orientation,
-              moves: game.moves,
+              moves: game.nodes && game.nodes.length > 0 ? (game.nodes as any) : (game.rawPgn ? { pgn: game.rawPgn } : game.moves),
               move_tree: game.nodes,
               shapes: [],
               order: idx,
@@ -412,7 +420,7 @@ export class OfflineStudyService {
                 initial_fen: game.initialFen,
                 current_fen: game.initialFen,
                 orientation: game.orientation,
-                moves: game.moves,
+                moves: game.nodes && game.nodes.length > 0 ? (game.nodes as any) : (game.rawPgn ? { pgn: game.rawPgn } : game.moves),
                 move_tree: game.nodes,
                 shapes: [],
                 order: existingChapters.length + idx,
@@ -439,7 +447,8 @@ export class OfflineStudyService {
   updateChapter(
     studyId: string | number,
     chapterId: number,
-    data: Partial<StudyChapter>
+    data: Partial<StudyChapter>,
+    silent?: boolean
   ): Observable<{ data: StudyChapter }> {
     return from(
       this.getDb().then((db) => {
@@ -552,5 +561,9 @@ export class OfflineStudyService {
         });
       })
     );
+  }
+
+  clearCache(): void {
+    // No-op for IndexedDB
   }
 }

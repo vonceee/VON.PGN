@@ -1,223 +1,317 @@
-<div class="px-4 md:px-16 py-8 relative max-w-7xl mx-auto">
-  <div class="flex-1 flex flex-col">
+<div #pageContainer appFloatingCursorContainer
+  class="w-full 2xl:max-w-7xl mx-auto flex justify-center min-h-screen relative selection:bg-blue-600 selection:text-white overflow-x-hidden">
 
-    <header class="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-6">
-      <div class="flex-1">
-        <h1 class="text-4xl md:text-5xl mb-2 flex items-center gap-2">
-          <span>Woodpecker Training</span>
-          <button (click)="toggleExplanation()"
-            class="p-1 rounded-full text-gray-500 hover:bg-slate-200 transition-colors duration-200 cursor-pointer flex items-center justify-center"
-            title="What is Woodpecker method?">
-            <ng-icon name="heroInformationCircle" class="text-xl md:text-2xl"></ng-icon>
+  <div
+    class="w-full grid grid-cols-1 md:grid-cols-[2rem_minmax(0,1fr)_2rem] lg:grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] xl:grid-cols-[3.5rem_minmax(0,1fr)_3.5rem] relative">
+
+    <!-- COLUMN 1: LEFT STRUCTURAL GUTTER RAIL (Architectural Diagonal Lines) -->
+    <aside
+      class="hidden md:block md:col-start-1 md:col-end-2 border-x border-slate-200/90 relative pointer-events-none select-none z-10 w-full h-full overflow-hidden"
+      aria-hidden="true">
+      <svg class="w-full h-full stroke-slate-300/80" fill="none">
+        <defs>
+          <pattern id="diagonal-rail-woodpecker-left" width="14" height="14" patternUnits="userSpaceOnUse"
+            patternTransform="rotate(-45)">
+            <line x1="0" y1="0" x2="0" y2="14" stroke-width="1.15" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#diagonal-rail-woodpecker-left)" />
+      </svg>
+    </aside>
+
+    <!-- COLUMN 2: CENTRAL CONTENT TRACK (Symmetrical, Border-Bound) -->
+    <main class="relative z-10 w-full min-w-0 col-start-1 md:col-start-2 md:col-end-3 px-4 flex flex-col">
+
+      <div class="structural-divider" aria-hidden="true">
+        <div class="structural-divider-line"></div>
+      </div>
+
+      <div class="py-6 sm:py-8 flex-1 flex flex-col">
+
+        <!-- Navigation Tabs (Underlined Style) matching Study List -->
+        <div class="border-b border-slate-200 mb-6">
+          <nav class="-mb-px flex gap-6 sm:gap-8 overflow-x-auto" aria-label="Woodpecker Sections">
+            <button type="button" (click)="activeTab.set('active')" [class.border-blue-600]="activeTab() === 'active'"
+              [class.text-blue-600]="activeTab() === 'active'" [class.border-transparent]="activeTab() !== 'active'"
+              [class.text-slate-500]="activeTab() !== 'active'"
+              class="px-3 pb-3.5 text-sm font-semibold border-b-2 cursor-pointer transition-colors whitespace-nowrap hover:text-slate-900 hover:border-slate-300">
+              Active Sessions
+            </button>
+
+            <button type="button" (click)="activeTab.set('completed')" [class.border-blue-600]="activeTab() === 'completed'"
+              [class.text-blue-600]="activeTab() === 'completed'" [class.border-transparent]="activeTab() !== 'completed'"
+              [class.text-slate-500]="activeTab() !== 'completed'"
+              class="px-3 pb-3.5 text-sm font-semibold border-b-2 cursor-pointer transition-colors whitespace-nowrap hover:text-slate-900 hover:border-slate-300">
+              Complete Sessions
+            </button>
+          </nav>
+        </div>
+
+        <!-- Search & Actions Bar (Matching Study List) -->
+        <div class="flex items-center gap-3 mb-6">
+          <app-text-input label="Search" placeholder="search sessions..." [(value)]="searchQuery" [hasPrefix]="true"
+            [hasSuffix]="searchQuery().length > 0" class="flex-1 min-w-0">
+            <svg prefix xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"
+              class="size-4 text-gray-500">
+              <path fill-rule="evenodd"
+                d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z"
+                clip-rule="evenodd" />
+            </svg>
+            @if (searchQuery()) {
+            <button suffix type="button" (click)="clearSearch()"
+              class="text-gray-500 hover:text-slate-900 cursor-pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4">
+                <path
+                  d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+              </svg>
+            </button>
+            }
+          </app-text-input>
+
+          <button
+            class="inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-xl cursor-pointer border border-slate-200/90 text-slate-800 hover:text-slate-950 hover:bg-slate-100 active:bg-slate-200 active:scale-95 transition-all"
+            (click)="openCreateSessionDialog()"
+            title="Create Woodpecker session">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" class="size-5.5 text-slate-800">
+              <path d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
           </button>
-        </h1>
-      </div>
-
-      <button
-        class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-slate-900 text-white font-medium text-[16px] leading-5 cursor-pointer"
-        routerLink="/tactics/woodpecker/setup">
-        Create Session
-      </button>
-
-    </header>
-
-    @if (showExplanation()) {
-    <app-woodpecker-explanation-modal (close)="toggleExplanation()"></app-woodpecker-explanation-modal>
-    }
-
-    <!-- Active Sessions Section -->
-    <section class="mb-12">
-      @if (sessions().length === 0) {
-      <!-- Empty State -->
-      <div
-        class="flex-1 flex flex-col items-center justify-center border-2 border-slate-200 rounded-4xl p-16 text-center">
-        <div class="w-16 h-16 bg-blue-600/5 rounded-full flex items-center justify-center mb-6 text-blue-600">
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707.707M12 8a4 4 0 100 8 4 4 0 000-8z" />
-          </svg>
         </div>
-        <h3 class="text-2xl mb-2">No active sessions</h3>
-        <p class="text-gray-500 tracking-widest max-w-md mb-8">
-          Create your first woodpecker session.
-        </p>
-        <button class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-slate-900 text-white font-medium text-[16px] leading-5 cursor-pointer"
-         routerLink="/tactics/woodpecker/setup">
-          Start your first session
-        </button>
-      </div>
-      } @else {
-      <!-- Grid of Active Sessions -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        @for (session of sessions(); track session.id) {
-        @if (session.status === 'active') {
-        <div class="border-2 border-slate-200 rounded-4xl p-6 flex flex-col justify-between">
-          <div>
-            <!-- Card Top Headers -->
-            <div class="flex justify-between items-start mb-4">
-              <div>
-                <span class="text-sm/6 font-medium block mb-1">
-                  Cycle {{ session.current_cycle_number }} of 4
-                </span>
-                <h3 class="text-xl font-medium">{{ session.name }}</h3>
+
+        <!-- Active Sessions Tab -->
+        @if (activeTab() === 'active') {
+        <section class="mb-12">
+          @if (activeSessions().length === 0) {
+            @if (searchQuery()) {
+            <!-- Empty State for Search -->
+            <div
+              class="flex-1 flex flex-col items-center justify-center border-2 border-slate-200 rounded-4xl p-16 text-center">
+              <div class="w-16 h-16 bg-blue-600/5 rounded-full flex items-center justify-center mb-6 text-blue-600">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707.707M12 8a4 4 0 100 8 4 4 0 000-8z" />
+                </svg>
               </div>
-              <button (click)="abandonSession(session.id, $event)"
-                class="text-gray-500 hover:text-red-500 hover:underline cursor-pointer px-2" title="Abandon Session">
-                Abandon session
+              <h3 class="text-2xl mb-2">No matching sessions</h3>
+              <p class="text-gray-500 tracking-widest max-w-md mb-8">
+                No active sessions match "{{ searchQuery() }}".
+              </p>
+              <button class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-slate-900 text-white font-medium text-[16px] leading-5 cursor-pointer"
+                (click)="clearSearch()">
+                Clear search
               </button>
             </div>
-
-            <!-- Meta Tags -->
-            <div class="flex flex-wrap gap-2 mb-6">
-              <span
-                class="px-2.5 py-1 text-xs rounded-full border border-slate-200 border-2 border-slate-200 text-gray-500 font-medium">
-                {{ getThemeDisplayName(session.theme) }}
-              </span>
-              @if (session.rating_min || session.rating_max) {
-              <span
-                class="px-2.5 py-1 text-xs rounded-full border border-slate-200 border-2 border-slate-200 text-gray-500 font-medium">
-                {{ session.rating_min ?? '0' }} - {{ session.rating_max ?? '∞' }} Elo
-              </span>
-              }
-              <span
-                class="px-2.5 py-1 text-xs rounded-full border border-slate-200 border-2 border-slate-200 text-gray-500 font-medium">
-                {{ session.total_puzzles }} puzzles
-              </span>
+            } @else {
+            <!-- Card-style Empty State inside 3-column Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <button
+                type="button"
+                (click)="openCreateSessionDialog()"
+                class="border-2 border-slate-200 hover:border-slate-400 hover:bg-slate-50/50 rounded-4xl p-6 min-h-[350px] flex items-center justify-center cursor-pointer transition-all group w-full text-left"
+                title="Create Woodpecker session">
+                <div class="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 group-hover:bg-slate-200 group-hover:scale-105 group-hover:text-slate-900 transition-all">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" class="size-7">
+                    <path d="M12 4.5v15m7.5-7.5h-15" />
+                  </svg>
+                </div>
+              </button>
             </div>
-
-            <!-- Progress Bar -->
-            <div class="mb-6">
-              <div class="flex justify-between items-center text-sm/6 font-medium text-gray-500 mb-1.5">
-                <span>Puzzles solved</span>
-                <span>{{ getProgressPercentage(session) }}%</span>
-              </div>
-              <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-                <div class="bg-blue-600 h-full rounded-full transition-all duration-500"
-                  [style.width.%]="getProgressPercentage(session)"></div>
-              </div>
-            </div>
-
-            <!-- Side stats (Accuracy / Total Time) -->
-            <div class="grid grid-cols-2 gap-4 border-t border-slate-100 pt-4 mb-6">
+            }
+          } @else {
+          <!-- Grid of Active Sessions -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            @for (session of activeSessions(); track session.id) {
+            <div class="border-2 border-slate-200 rounded-4xl p-6 flex flex-col justify-between">
               <div>
-                <span class="text-xs text-gray-500 block">Current Time</span>
-                <span class="text-lg font-medium">
-                  @if (session.cycles && session.cycles[session.current_cycle_number - 1]) {
-                  {{ formatTime(session.cycles[session.current_cycle_number - 1].total_time_seconds) }}
-                  } @else {
-                  0s
+                <!-- Card Top Headers -->
+                <div class="flex justify-between items-start mb-4">
+                  <div>
+                    <span class="text-sm/6 font-medium block mb-1">
+                      Cycle {{ session.current_cycle_number }} of 4
+                    </span>
+                    <h3 class="text-xl font-medium">{{ session.name }}</h3>
+                  </div>
+                  <button (click)="abandonSession(session.id, $event)"
+                    class="text-gray-500 hover:text-red-500 hover:underline cursor-pointer px-2" title="Abandon Session">
+                    Abandon session
+                  </button>
+                </div>
+
+                <!-- Meta Tags -->
+                <div class="flex flex-wrap gap-2 mb-6">
+                  <span
+                    class="px-2.5 py-1 text-xs rounded-full border border-slate-200 border-2 border-slate-200 text-gray-500 font-medium">
+                    {{ getThemeDisplayName(session.theme) }}
+                  </span>
+                  @if (session.rating_min || session.rating_max) {
+                  <span
+                    class="px-2.5 py-1 text-xs rounded-full border border-slate-200 border-2 border-slate-200 text-gray-500 font-medium">
+                    {{ session.rating_min ?? '0' }} - {{ session.rating_max ?? '∞' }} Elo
+                  </span>
                   }
-                </span>
+                  <span
+                    class="px-2.5 py-1 text-xs rounded-full border border-slate-200 border-2 border-slate-200 text-gray-500 font-medium">
+                    {{ session.total_puzzles }} puzzles
+                  </span>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="mb-6">
+                  <div class="flex justify-between items-center text-sm/6 font-medium text-gray-500 mb-1.5">
+                    <span>Puzzles solved</span>
+                    <span>{{ getProgressPercentage(session) }}%</span>
+                  </div>
+                  <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                    <div class="bg-blue-600 h-full rounded-full transition-all duration-500"
+                      [style.width.%]="getProgressPercentage(session)"></div>
+                  </div>
+                </div>
+
+                <!-- Side stats (Accuracy / Total Time) -->
+                <div class="grid grid-cols-2 gap-4 border-t border-slate-100 pt-4 mb-6">
+                  <div>
+                    <span class="text-xs text-gray-500 block">Current Time</span>
+                    <span class="text-lg font-medium">
+                      @if (session.cycles && session.cycles[session.current_cycle_number - 1]) {
+                      {{ formatTime(session.cycles[session.current_cycle_number - 1].total_time_seconds) }}
+                      } @else {
+                      0s
+                      }
+                    </span>
+                  </div>
+                  <div>
+                    <span class="text-xs text-gray-500 block">Accuracy</span>
+                    <span class="text-lg font-medium">
+                      {{ getOverallAccuracy(session) }}%
+                    </span>
+                  </div>
+                </div>
               </div>
-              <div>
-                <span class="text-xs text-gray-500 block">Accuracy</span>
-                <span class="text-lg font-medium">
-                  {{ getOverallAccuracy(session) }}%
-                </span>
-              </div>
+
+              <a [routerLink]="['/tactics/woodpecker/solve', session.id]"
+                class="block text-center bg-slate-900 text-white font-medium py-3 px-4 rounded-full">
+                Resume training
+              </a>
             </div>
+            }
           </div>
-
-          <a [routerLink]="['/tactics/woodpecker/solve', session.id]"
-            class="block text-center bg-slate-900 text-white font-medium py-3 px-4 rounded-full">
-            Resume training
-          </a>
-        </div>
+          }
+        </section>
         }
-        }
-      </div>
-      }
-    </section>
 
-    <!-- History / Completed Sessions Section -->
-    @if (sessions().length > 0) {
-    <section class="mt-8">
-      <h2 class="text-2xl mb-6">Session diagnostics & history</h2>
-
-      <div class="space-y-6">
-        @for (session of sessions(); track session.id) {
-        <div class="border-2 border-slate-200 rounded-4xl p-6">
-          <!-- Session Details Title -->
+        <!-- Complete Sessions Tab -->
+        @if (activeTab() === 'completed') {
+        <section class="mb-12">
+          @if (completedSessions().length === 0) {
           <div
-            class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-100 pb-4 mb-6">
-            <div>
-              <div class="flex items-center gap-2 mb-1">
-                <span class="text-xs font-semibold rounded-full uppercase"
-                  [class.text-green-600]="session.status === 'completed'"
-                  [class.text-orange-500]="session.status === 'active'"
-                  [class.text-gray-500]="session.status === 'abandoned'">
-                  {{ session.status }}
-                </span>
-                <span class="text-xs text-gray-500">Created on {{ session.created_at | date:'mediumDate' }}</span>
-              </div>
-              <h3 class="text-xl font-medium">{{ session.name }}</h3>
+            class="flex-1 flex flex-col items-center justify-center border-2 border-slate-200 rounded-4xl p-16 text-center">
+            <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-6 text-slate-500">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+              </svg>
             </div>
-
-            <div class="flex flex-wrap items-center gap-6 text-sm/6">
-              <span class="text-gray-500">Theme: <strong class="font-medium">{{
-                  getThemeDisplayName(session.theme) }}</strong></span>
-              <span class="text-gray-500">Puzzles: <strong class="font-medium">{{ session.total_puzzles
-                  }}</strong></span>
-              @if (session.status !== 'active') {
-              <button (click)="deleteSession(session.id, $event)"
-                class="text-gray-500 hover:text-red-500 hover:underline cursor-pointer flex items-center gap-1.5 px-2"
-                title="Delete Session History">
-                Delete history
-              </button>
-              }
-            </div>
-          </div>
-
-          <!-- Cycle Progress Side-By-Side Grid -->
-          <div>
-            <h4 class="text-sm/6 font-semibold mb-4">Repetition cycles analytics
-            </h4>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              @for (cycle of session.cycles; track cycle.id) {
-              <div class="bg-slate-200 rounded-xl p-4 border border-slate-100">
-                <div class="flex justify-between items-center mb-3">
-                  <span class="text-md font-semibold">Cycle {{ cycle.cycle_number }}</span>
-                  <span class="w-2.5 h-2.5 rounded-full" [class.bg-green-500]="cycle.status === 'completed'"
-                    [class.bg-orange-500]="cycle.status === 'in_progress'"></span>
-                </div>
-
-                <div class="space-y-2">
-                  <div class="flex justify-between text-sm/6">
-                    <span class="text-gray-500">Accuracy:</span>
-                    <span class="font-medium">
-                      {{ getCycleAccuracy(cycle) }}%
-                    </span>
-                  </div>
-                  <div class="flex justify-between text-sm/6">
-                    <span class="text-gray-500">Time Spent:</span>
-                    <span class="font-medium">
-                      {{ formatTime(cycle.total_time_seconds) }}
-                    </span>
-                  </div>
-                  <div class="flex justify-between text-sm/6">
-                    <span class="text-gray-500">Correct:</span>
-                    <span class="font-medium">{{ cycle.total_correct }} / {{ cycle.total_solved }}</span>
-                  </div>
-                </div>
-              </div>
-              }
-
-              <!-- Render placeholders for uncompleted cycles -->
-              @if (session.cycles && session.cycles.length < 4 && session.status !=='abandoned' ) { @for (cycleNum of
-                getMissingCycles(session); track cycleNum) { <div
-                class="bg-slate-200/50 rounded-xl p-4 border border-dashed border-slate-200 flex flex-col items-center justify-center min-h-[110px] text-gray-500 text-xs">
-                Cycle {{ cycleNum }}
-                <span class="text-xs mt-1">Pending progression</span>
-            </div>
-            }
+            @if (searchQuery()) {
+            <h3 class="text-2xl mb-2">No matching sessions</h3>
+            <p class="text-gray-500 tracking-widest max-w-md mb-8">
+              No complete sessions match "{{ searchQuery() }}".
+            </p>
+            <button class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-slate-900 text-white font-medium text-[16px] leading-5 cursor-pointer"
+              (click)="clearSearch()">
+              Clear search
+            </button>
+            } @else {
+            <h3 class="text-2xl mb-2">No complete sessions</h3>
+            <p class="text-gray-500 tracking-widest max-w-md mb-8">
+              Finished or archived Woodpecker sessions will appear here.
+            </p>
             }
           </div>
-        </div>
-      </div>
-      }
-  </div>
-  </section>
-  }
+          } @else {
+          <div class="space-y-6">
+            @for (session of completedSessions(); track session.id) {
+            <div class="border-2 border-slate-200 rounded-4xl p-6">
+              <!-- Session Details Title -->
+              <div
+                class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-100 pb-4 mb-6">
+                <div>
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="text-xs font-semibold rounded-full uppercase"
+                      [class.text-green-600]="session.status === 'completed'"
+                      [class.text-orange-500]="session.status === 'active'"
+                      [class.text-gray-500]="session.status === 'abandoned'">
+                      {{ session.status }}
+                    </span>
+                    <span class="text-xs text-gray-500">Created on {{ session.created_at | date:'mediumDate' }}</span>
+                  </div>
+                  <h3 class="text-xl font-medium">{{ session.name }}</h3>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-6 text-sm/6">
+                  <span class="text-gray-500">Theme: <strong class="font-medium">{{
+                      getThemeDisplayName(session.theme) }}</strong></span>
+                  <span class="text-gray-500">Puzzles: <strong class="font-medium">{{ session.total_puzzles
+                      }}</strong></span>
+                  @if (session.status !== 'active') {
+                  <button (click)="deleteSession(session.id, $event)"
+                    class="text-gray-500 hover:text-red-500 hover:underline cursor-pointer flex items-center gap-1.5 px-2"
+                    title="Delete Session History">
+                    Delete history
+                  </button>
+                  }
+                </div>
+              </div>
+
+              <!-- Cycle Progress Side-By-Side Grid -->
+              <div>
+                <h4 class="text-sm/6 font-semibold mb-4">Repetition cycles analytics</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  @for (cycle of session.cycles; track cycle.id) {
+                  <div class="bg-slate-200 rounded-xl p-4 border border-slate-100">
+                    <div class="flex justify-between items-center mb-3">
+                      <span class="text-md font-semibold">Cycle {{ cycle.cycle_number }}</span>
+                      <span class="w-2.5 h-2.5 rounded-full" [class.bg-green-500]="cycle.status === 'completed'"
+                        [class.bg-orange-500]="cycle.status === 'in_progress'"></span>
+                    </div>
+
+                    <div class="space-y-2">
+                      <div class="flex justify-between text-sm/6">
+                        <span class="text-gray-500">Accuracy:</span>
+                        <span class="font-medium">
+                          {{ getCycleAccuracy(cycle) }}%
+                        </span>
+                      </div>
+                      <div class="flex justify-between text-sm/6">
+                        <span class="text-gray-500">Time Spent:</span>
+                        <span class="font-medium">
+                          {{ formatTime(cycle.total_time_seconds) }}
+                        </span>
+                      </div>
+                      <div class="flex justify-between text-sm/6">
+                        <span class="text-gray-500">Correct:</span>
+                        <span class="font-medium">{{ cycle.total_correct }} / {{ cycle.total_solved }}</span>
+                      </div>
+                    </div>
+                  </div>
+                  }
+
+                  <!-- Render placeholders for uncompleted cycles -->
+                  @if (session.cycles && session.cycles.length < 4 && session.status !=='abandoned' ) {
+                  @for (cycleNum of getMissingCycles(session); track cycleNum) {
+                  <div
+                    class="bg-slate-200/50 rounded-xl p-4 border border-dashed border-slate-200 flex flex-col items-center justify-center min-h-[110px] text-gray-500 text-xs">
+                    Cycle {{ cycleNum }}
+                    <span class="text-xs mt-1">Pending progression</span>
+                  </div>
+                  }
+                  }
+                </div>
+              </div>
+            </div>
+            }
+          </div>
+          }
+        </section>
+        }
   
   @if (sessionToAbandon(); as sessionId) {
   <div class="fixed inset-0 flex items-center justify-center p-4 z-50" (click)="cancelAbandon()">
@@ -289,5 +383,33 @@
     </div>
   </div>
   }
-</div>
+
+      </div>
+
+      <!-- BOTTOM SYSTEM TERMINATION BOUNDARY -->
+      <div class="structural-divider" aria-hidden="true">
+        <div class="structural-divider-line"></div>
+      </div>
+
+    </main>
+
+    <!-- COLUMN 3: RIGHT STRUCTURAL GUTTER RAIL (Architectural Diagonal Lines) -->
+    <aside
+      class="hidden md:block md:col-start-3 md:col-end-4 border-x border-slate-200/90 relative pointer-events-none select-none z-10 w-full h-full overflow-hidden"
+      aria-hidden="true">
+      <svg class="w-full h-full stroke-slate-300/80" fill="none">
+        <defs>
+          <pattern id="diagonal-rail-woodpecker-right" width="14" height="14" patternUnits="userSpaceOnUse"
+            patternTransform="rotate(-45)">
+            <line x1="0" y1="0" x2="0" y2="14" stroke-width="1.15" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#diagonal-rail-woodpecker-right)" />
+      </svg>
+    </aside>
+
+  </div><!-- END 3-COLUMN STRUCTURAL LAYOUT -->
+
+  <!-- Custom Floating Cursor -->
+  <app-floating-cursor></app-floating-cursor>
 </div>

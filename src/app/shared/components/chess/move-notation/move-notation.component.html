@@ -10,7 +10,7 @@
     @let fW = formatPieceSan(wNode.san);
     @let qualityGlyphW = getMoveQualityGlyph(wNode.glyphs);
     <button type="button" (click)="onMoveClick(wNode)"
-      [class]="isWhiteActive ? 'active-move bg-slate-900 text-white font-bold px-2 py-0.5 rounded shadow-xs' : 'text-slate-800 hover:text-slate-950 font-semibold px-1.5 py-0.5 rounded hover:bg-slate-100 transition-colors'"
+      [class]="isWhiteActive ? 'active-move border-2 border-slate-900 text-slate-900 font-semibold px-1.5 py-0.5 rounded' : 'border-2 border-transparent text-slate-800 hover:text-slate-950 font-semibold px-1.5 py-0.5 rounded hover:bg-slate-100 transition-colors'"
       class="inline-flex items-center gap-0.5 cursor-pointer select-none">
       @if (fW.piece) {
       <span class="text-[13px] leading-none select-none font-sans">{{ fW.piece }}</span>
@@ -27,7 +27,7 @@
     @let fB = formatPieceSan(bNode.san);
     @let qualityGlyphB = getMoveQualityGlyph(bNode.glyphs);
     <button type="button" (click)="onMoveClick(bNode)"
-      [class]="isBlackActive ? 'active-move bg-slate-900 text-white font-bold px-2 py-0.5 rounded shadow-xs' : 'text-slate-800 hover:text-slate-950 font-semibold px-1.5 py-0.5 rounded hover:bg-slate-100 transition-colors'"
+      [class]="isBlackActive ? 'active-move border-2 border-slate-900 text-slate-900 font-semibold px-1.5 py-0.5 rounded' : 'border-2 border-transparent text-slate-800 hover:text-slate-950 font-semibold px-1.5 py-0.5 rounded hover:bg-slate-100 transition-colors'"
       class="inline-flex items-center gap-0.5 cursor-pointer select-none">
       @if (fB.piece) {
       <span class="text-[13px] leading-none select-none font-sans">{{ fB.piece }}</span>
@@ -99,10 +99,10 @@
             @let qualityGlyph = getMoveQualityGlyph(node.glyphs);
             <button (click)="onMoveClick(node)" (contextmenu)="onContextMenu($event, node, true)" [class]="
                       currentFen() === node.fen
-                        ? 'active-move bg-slate-900 text-main font-medium'
+                        ? 'active-move border-2 border-slate-900 text-slate-900 font-semibold'
                         : activeContinuationSet().has(node.fen + '_' + node.ply)
-                          ? 'bg-amber-500/10 transition-all'
-                          : 'hover:bg-slate-200 transition-colors'
+                          ? 'border-2 border-transparent bg-amber-500/10 transition-all'
+                          : 'border-2 border-transparent hover:bg-slate-200 transition-colors'
                     "
               class="w-full text-left select-none active-move-target px-2.5 py-1 text-xs rounded-4xl cursor-pointer">
               <span class="flex items-center justify-between w-full gap-1.5 pr-1.5">
@@ -115,9 +115,7 @@
                 <span class="inline-flex items-center gap-1.5">
                   @if ((node.comments && node.comments.length > 0) || (node.preComments && node.preComments.length > 0))
                   {
-                  <span
-                    [class]="'w-1.5 h-1.5 rounded-full shrink-0 ' + (currentFen() === node.fen ? 'bg-white/80' : 'bg-blue-600/70')"
-                    title="Has annotation"></span>
+                  <span class="w-1.5 h-1.5 rounded-full shrink-0 bg-blue-600/70" title="Has annotation"></span>
                   }
                   @if (qualityGlyph) {
                   <span class="notation-glyph-badge" [class]="'glyph-' + qualityGlyph.class"
@@ -141,10 +139,10 @@
             @let qualityGlyph = getMoveQualityGlyph(node.glyphs);
             <button (click)="onMoveClick(node)" (contextmenu)="onContextMenu($event, node, true)" [class]="
                       currentFen() === node.fen
-                        ? 'active-move bg-slate-900 text-main font-medium'
+                        ? 'active-move border-2 border-slate-900 text-slate-900 font-semibold'
                         : activeContinuationSet().has(node.fen + '_' + node.ply)
-                          ? 'bg-amber-500/10 !text-amber-800 transition-all'
-                          : 'hover:bg-slate-200 transition-colors'
+                          ? 'border-2 border-transparent bg-amber-500/10 !text-amber-800 transition-all'
+                          : 'border-2 border-transparent hover:bg-slate-200 transition-colors'
                     "
               class="w-full text-left select-none active-move-target px-2.5 py-1 text-xs rounded-4xl cursor-pointer">
               <span class="flex items-center justify-between w-full gap-1.5 pr-1.5">
@@ -157,9 +155,7 @@
                 <span class="inline-flex items-center gap-1.5">
                   @if ((node.comments && node.comments.length > 0) || (node.preComments && node.preComments.length > 0))
                   {
-                  <span
-                    [class]="'w-1.5 h-1.5 rounded-full shrink-0 ' + (currentFen() === node.fen ? 'bg-white/80' : 'bg-blue-600/70')"
-                    title="Has annotation"></span>
+                  <span class="w-1.5 h-1.5 rounded-full shrink-0 bg-blue-600/70" title="Has annotation"></span>
                   }
                   @if (qualityGlyph) {
                   <span class="notation-glyph-badge" [class]="'glyph-' + qualityGlyph.class"
@@ -264,10 +260,10 @@
       @let isCurrentMove = currentFen() === node.fen;
       <button (click)="onMoveClick(node)" (contextmenu)="onContextMenu($event, node, isMainline)" [class]="
             isCurrentMove
-              ? 'active-move bg-slate-900 text-main font-medium'
+              ? 'active-move border-2 border-slate-900 text-slate-900 font-semibold'
               : activeContinuationSet().has(node.fen + '_' + node.ply)
-                ? 'bg-amber-500/10 !text-amber-800'
-                : (isMainline ? 'hover:bg-slate-200 transition-colors' : (!qualityGlyph ? 'text-gray-500 hover:bg-slate-200 transition-colors' : 'hover:bg-slate-200 transition-colors'))
+                ? 'border-2 border-transparent bg-amber-500/10 !text-amber-800'
+                : (isMainline ? 'border-2 border-transparent hover:bg-slate-200 transition-colors' : (!qualityGlyph ? 'border-2 border-transparent text-gray-500 hover:bg-slate-200 transition-colors' : 'border-2 border-transparent hover:bg-slate-200 transition-colors'))
           " [class.px-1]="true" [class.py-0.5]="true" [class.text-xs]="isMainline" [class.text-[11px]]="!isMainline"
         class="text-left hover:cursor-pointer select-none active-move-target rounded transition-all duration-200">
         <span class="inline-flex items-center">
@@ -286,9 +282,7 @@
           </span>
           }
           @if ((node.comments && node.comments.length > 0) || (node.preComments && node.preComments.length > 0)) {
-          <span
-            [class]="'w-1.5 h-1.5 rounded-full shrink-0 ml-1.5 ' + (isCurrentMove ? 'bg-white/80' : 'bg-blue-600/70')"
-            title="Has annotation"></span>
+          <span class="w-1.5 h-1.5 rounded-full shrink-0 ml-1.5 bg-blue-600/70" title="Has annotation"></span>
           }
         </span>
       </button>
@@ -329,14 +323,14 @@
 
   <!-- Variation Selector -->
   @if (nextOptions().length > 1) {
-  <div class="flex-none p-3 border-t-2 border-slate-200">
+  <div class="flex-none p-3">
     <div class="flex flex-wrap gap-2">
       @for (option of nextOptions(); track option.fen) {
       <button (click)="onMoveClick(option)" [class]="
               selectedVariationIndex() === $index
-                ? 'bg-slate-900 text-white rounded-4xl'
-                : 'border-2 border-slate-200 rounded-4xl'
-            " class="px-2.5 py-1 font-medium text-xs flex items-center gap-1 cursor-pointer">
+                ? 'border-2 border-slate-900 text-slate-900 font-semibold rounded-4xl'
+                : 'border-2 border-slate-200 rounded-4xl hover:border-slate-300'
+            " class="px-2.5 py-1 text-xs flex items-center gap-1 cursor-pointer">
         <span class="font-medium text-[11px]">{{
           option.ply % 2 !== 0 ? (option.ply + 1) / 2 + '.' : option.ply / 2 + '...'
           }}</span>
@@ -349,7 +343,6 @@
 
   <style>
     button.active-move-target {
-      border: 1.5px solid transparent !important;
       box-sizing: border-box !important;
     }
 

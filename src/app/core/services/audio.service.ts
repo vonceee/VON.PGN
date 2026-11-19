@@ -1,6 +1,5 @@
 import { Injectable, inject, PLATFORM_ID, signal, effect } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { MobileDeviceService } from './mobile-device.service';
 
 export type SoundTheme = 'standard';
 
@@ -19,7 +18,6 @@ type SoundName =
 })
 export class AudioService {
   private platformId = inject(PLATFORM_ID);
-  private mobileDevice = inject(MobileDeviceService);
   private context: AudioContext | null = null;
   private buffers: Map<string, AudioBuffer> = new Map();
   private lastMatchFoundTime = 0;
@@ -146,14 +144,9 @@ export class AudioService {
    * Intelligently plays the correct sound for a chess move.
    */
   async playChessMove(move: { san: string; flags: string }): Promise<void> {
-    if (move.san.includes('#')) {
-      this.mobileDevice.hapticCheck();
-      await this.playBoardEnd();
-    } else if (move.flags.includes('c') || move.flags.includes('e')) {
-      this.mobileDevice.hapticCapture();
+    if (move.flags.includes('c') || move.flags.includes('e') || move.san.includes('x')) {
       await this.play('Capture');
     } else {
-      this.mobileDevice.hapticMove();
       await this.play('Move');
     }
   }
@@ -163,8 +156,7 @@ export class AudioService {
   }
 
   playBoardEnd(): void {
-    this.mobileDevice.hapticCheck();
-    this.play('GenericNotify');
+    // Game-end audio removed
   }
 
   playLowTime(): void {
@@ -205,18 +197,12 @@ export class AudioService {
    */
   playMoveSound(san: string | null | undefined): void {
     if (!san) {
-      this.mobileDevice.hapticMove();
       this.play('Move');
       return;
     }
-    if (san.includes('#') || san.includes('+')) {
-      this.mobileDevice.hapticCheck();
-      this.playBoardEnd();
-    } else if (san.includes('x')) {
-      this.mobileDevice.hapticCapture();
+    if (san.includes('x')) {
       this.play('Capture');
     } else {
-      this.mobileDevice.hapticMove();
       this.play('Move');
     }
   }
@@ -225,7 +211,6 @@ export class AudioService {
    * Specifically for UI navigation (arrow keys, notation clicks).
    */
   playNavigationSound(): void {
-    this.mobileDevice.hapticMove();
     this.play('Move');
   }
 }

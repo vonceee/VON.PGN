@@ -79,7 +79,7 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        ...((environment as any).offlineMode
+        ...(environment.offlineMode
           ? { redirectTo: 'study', pathMatch: 'full' as const }
           : {
               component: HomeComponent,
@@ -351,13 +351,6 @@ export const routes: Routes = [
                 (m) => m.UiComponentsComponent,
               ),
           },
-          {
-            path: 'bughouse',
-            loadComponent: () =>
-              import('./features/documentation/components/bughouse.component').then(
-                (m) => m.BughouseDocComponent,
-              ),
-          },
         ]
       },
       {
@@ -440,16 +433,6 @@ export const routes: Routes = [
         resolve: { seo: seoResolver },
       },
       {
-        path: 'bughouse',
-        loadComponent: () => import('./features/bughouse/bughouse.component').then((m) => m.BughouseComponent),
-        title: 'Bughouse',
-        data: {
-          description:
-            'Play Bughouse chess — a thrilling 2v2 chess variant with partners, drops, and pocket pieces.',
-        },
-        resolve: { seo: seoResolver },
-      },
-      {
         path: 'tactics',
         loadComponent: () =>
           import('./features/tactics/selection/tactics-selection.component').then((m) => m.TacticsSelectionComponent),
@@ -505,17 +488,6 @@ export const routes: Routes = [
         canActivate: [authGuard],
         title: 'Woodpecker Method',
         data: { description: 'Train your tactical vision using the Woodpecker spaced repetition method.' },
-        resolve: { seo: seoResolver },
-      },
-      {
-        path: 'tactics/woodpecker/setup',
-        loadComponent: () =>
-          import('./features/tactics/woodpecker/setup/woodpecker-setup.component').then(
-            (m) => m.WoodpeckerSetupComponent,
-          ),
-        canActivate: [authGuard],
-        title: 'Woodpecker Setup',
-        data: { description: 'Configure a new Woodpecker spaced repetition chess training session.' },
         resolve: { seo: seoResolver },
       },
       {

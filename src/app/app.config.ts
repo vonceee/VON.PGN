@@ -19,6 +19,9 @@ import { importProvidersFrom } from '@angular/core';
 import { DialogModule } from '@angular/cdk/dialog';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { environment } from '../environments/environment';
+import { STUDY_REPOSITORY } from './features/study/models/study-repository.interface';
+import { StudyApiService } from './features/study/services/study-api.service';
+import { OfflineStudyService } from './core/services/offline-study.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -27,7 +30,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withComponentInputBinding(),
-      ...((environment as any).offlineMode ? [] : [withPreloading(PreloadAllModules)])
+      ...(environment.offlineMode ? [] : [withPreloading(PreloadAllModules)])
     ),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor, httpErrorInterceptor, loadingInterceptor])),
     provideAppInitializer(() => {
@@ -35,8 +38,12 @@ export const appConfig: ApplicationConfig = {
       // initAuth() returns an Observable; Angular subscribes and waits for it to complete before the first route is activated.
       return authService.initAuth();
     }),
-    ...((environment as any).offlineMode ? [] : [provideClientHydration(withEventReplay())]),
+    ...(environment.offlineMode ? [] : [provideClientHydration(withEventReplay())]),
     provideAnimations(),
     importProvidersFrom(DialogModule, OverlayModule),
+    {
+      provide: STUDY_REPOSITORY,
+      useFactory: () => (environment.offlineMode ? inject(OfflineStudyService) : inject(StudyApiService)),
+    },
   ],
 };
