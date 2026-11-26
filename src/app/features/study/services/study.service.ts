@@ -483,6 +483,30 @@ export class StudyService {
     return this.repository.deleteChapter(studyId, chapterId);
   }
 
+  /**
+   * Deletes multiple chapters from a study in a single batch and clears any queued
+   * autosaves or localStorage drafts belonging to those chapters.
+   */
+  deleteChapters(studyId: number | string, chapterIds: number[]): Observable<any> {
+    const idSet = new Set(chapterIds.map((id) => String(id)));
+    if (this.pendingSavePayload && idSet.has(String(this.pendingSavePayload.chapterId))) {
+      this.pendingSavePayload = null;
+      if (!this.isSavingHttp) {
+        this.saveStatus.set('saved');
+      }
+    }
+
+    if (typeof window !== 'undefined' && window.localStorage) {
+      for (const id of chapterIds) {
+        try {
+          window.localStorage.removeItem(`study_chapter_draft_${studyId}_${id}`);
+        } catch {}
+      }
+    }
+
+    return this.repository.deleteChapters(studyId, chapterIds);
+  }
+
   reorderChapters(studyId: number | string, chapterIds: number[]): Observable<any> {
     return this.repository.reorderChapters(studyId, chapterIds);
   }

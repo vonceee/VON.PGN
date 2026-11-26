@@ -29,14 +29,6 @@
           </button>
         }
       </app-text-input>
-
-      <app-select
-        label="Repertoires"
-        [items]="tabOptions"
-        [value]="activeTab()"
-        (valueChange)="onTabChange($event)"
-        class="w-full sm:w-52 shrink-0"
-      />
     </div>
 
     @if (isLoading()) {
@@ -54,15 +46,13 @@
         </svg>
       </div>
       <h3 class="text-2xl mb-2">
-        {{ searchQuery() ? 'No results found' : (activeTab() === 'my' ? 'No opening repertoires found' : 'No public repertoires found') }}
+        {{ searchQuery() ? 'No results found' : 'No opening repertoires found' }}
       </h3>
-      <p class="text-gray-500 max-w-md" [class.mb-8]="(activeTab() === 'my' && !searchQuery()) || searchQuery()">
+      <p class="text-gray-500 max-w-md mb-8">
         @if (searchQuery()) {
         We couldn't find any opening repertoires matching "{{ searchQuery() }}".
         } @else {
-        {{ activeTab() === 'my'
-        ? 'Create a chess study and set its category to "Opening Repertoire" in its settings.'
-        : 'Be the first to publish a chess study as an "Opening Repertoire" in its settings.' }}
+        Create a chess study and set its category to "Opening Repertoire" in its settings.
         }
       </p>
       @if (searchQuery()) {
@@ -70,7 +60,7 @@
        (click)="clearSearch()">
         Clear search filter
       </button>
-      } @else if (activeTab() === 'my') {
+      } @else {
       <button class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-slate-900 text-white font-medium text-[16px] leading-5 cursor-pointer"
        routerLink="/study">
         Go to studies

@@ -13,7 +13,7 @@ import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import { heroBookOpen, heroPlay } from '@ng-icons/heroicons/outline';
 
 import { FloatingCursorContainerDirective, FloatingCursorTriggerDirective } from '@shared/directives';
-import { FloatingCursorComponent, SelectComponent, SelectItem, TextInputComponent } from '@shared/ui';
+import { FloatingCursorComponent, TextInputComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-opening-drill-list',
@@ -27,7 +27,6 @@ import { FloatingCursorComponent, SelectComponent, SelectItem, TextInputComponen
     FloatingCursorContainerDirective,
     FloatingCursorTriggerDirective,
     FloatingCursorComponent,
-    SelectComponent,
     TextInputComponent,
   ],
   templateUrl: './opening_drill-list.component.html',
@@ -51,18 +50,6 @@ export class OpeningDrillListComponent implements OnInit {
   private targetY = 0;
 
   isLoading = signal(false);
-  activeTab = signal<'my' | 'public'>('my');
-
-  readonly tabOptions: SelectItem<'my' | 'public'>[] = [
-    { label: 'My repertoires', value: 'my' },
-    { label: 'Public repertoires', value: 'public' },
-  ];
-
-  onTabChange(tab?: 'my' | 'public') {
-    if (tab) {
-      this.setTab(tab);
-    }
-  }
 
   // Selection list
   openingRepertoires = signal<Study[]>([]);
@@ -83,8 +70,7 @@ export class OpeningDrillListComponent implements OnInit {
 
   fetchRepertoires() {
     this.isLoading.set(true);
-    const isMy = this.activeTab() === 'my';
-    this.studyService.getStudies(isMy, 'opening_repertoire', false, undefined, undefined).subscribe({
+    this.studyService.getStudies(true, 'opening_repertoire', false, undefined, undefined).subscribe({
       next: (res) => {
         const studiesList = res.data || [];
         const filtered = studiesList.filter((s: Study) => s.category === 'opening_repertoire');
@@ -97,11 +83,6 @@ export class OpeningDrillListComponent implements OnInit {
         this.isLoading.set(false);
       }
     });
-  }
-
-  setTab(tab: 'my' | 'public') {
-    this.activeTab.set(tab);
-    this.fetchRepertoires();
   }
 
   selectRepertoire(study: Study) {

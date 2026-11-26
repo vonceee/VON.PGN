@@ -15,7 +15,7 @@ import {
   moveItemInArray
 } from '@angular/cdk/drag-drop';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
-import { heroCog6ToothSolid, heroArrowDownTraySolid, heroUsersSolid } from '@ng-icons/heroicons/solid';
+import { heroCog6ToothSolid, heroArrowDownTraySolid, heroUsersSolid, heroTrashSolid } from '@ng-icons/heroicons/solid';
 import { Study, StudyChapter } from '../../../models/study.model';
 import { environment } from '../../../../../../environments/environment';
 
@@ -23,7 +23,7 @@ import { environment } from '../../../../../../environments/environment';
   selector: 'app-study-chapters-list',
   standalone: true,
   imports: [NgIconComponent, CdkDropList, CdkDrag, CdkDragHandle],
-  providers: [provideIcons({ heroCog6ToothSolid, heroArrowDownTraySolid, heroUsersSolid })],
+  providers: [provideIcons({ heroCog6ToothSolid, heroArrowDownTraySolid, heroUsersSolid, heroTrashSolid })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './chapters-list.component.html',
   styleUrl: './chapters-list.component.css'
@@ -37,15 +37,21 @@ export class ChaptersListComponent {
   canEdit = input.required<boolean>();
   isExportAllowed = input<boolean>(true);
   isOwner = input<boolean>(false);
+  isDeletingChapters = input<boolean>(false);
 
   // Outputs
   chapterSelected = output<StudyChapter>();
   chapterEditClicked = output<{ event: MouseEvent; chapter: StudyChapter }>();
   chaptersReordered = output<StudyChapter[]>();
+  chaptersDeleteRequested = output<number[]>();
   addChapterClicked = output<void>();
   exportClicked = output<void>();
   membersClicked = output<void>();
   settingsClicked = output<void>();
+
+  // Multi-select deletion state
+  isSelectionMode = signal(false);
+  selectedChapterIds = signal<Set<number>>(new Set());
 
   // Pagination Constants & State
   readonly PAGE_SIZE = 64;
@@ -58,6 +64,9 @@ export class ChaptersListComponent {
   allChapters = computed(() => this.study()?.chapters || []);
   totalChapters = computed(() => this.allChapters().length);
   totalPages = computed(() => Math.max(1, Math.ceil(this.totalChapters() / this.PAGE_SIZE)));
+  selectedCount = computed(() => this.selectedChapterIds().size);
+  allChaptersSelected = computed(() => this.totalChapters() > 0 && this.selectedCount() >= this.totalChapters());
+  canBulkDelete = computed(() => this.selectedCount() > 0 && !this.allChaptersSelected() && !this.isDeletingChapters());
 
   pageOffset = computed(() => (this.currentPage() - 1) * this.PAGE_SIZE);
 
@@ -88,10 +97,96 @@ export class ChaptersListComponent {
         this.currentPage.set(maxPages);
       }
     });
+
+    effect(() => {
+      const chapters = this.allChapters();
+      const validIds = new Set(chapters.map(c => Number(c.id)));
+
+      if (!this.canEdit() || this.isOfflineMode || chapters.length <= 1) {
+        if (this.isSelectionMode()) {
+          this.isSelectionMode.set(false);
+        }
+        if (this.selectedChapterIds().size > 0) {
+          this.selectedChapterIds.set(new Set());
+        }
+        return;
+      }
+
+      const currentSelected = this.selectedChapterIds();
+      if (currentSelected.size > 0) {
+        let changed = false;
+        const filtered = new Set<number>();
+        currentSelected.forEach(id => {
+          if (validIds.has(Number(id))) {
+            filtered.add(id);
+          } else {
+            changed = true;
+          }
+        });
+        if (changed) {
+          this.selectedChapterIds.set(filtered);
+        }
+      }
+    });
   }
 
   selectChapter(chap: StudyChapter) {
     this.chapterSelected.emit(chap);
+  }
+
+  onRowClick(chap: StudyChapter) {
+    if (this.isSelectionMode()) {
+      this.toggleChapterSelection(chap.id);
+      return;
+    }
+    this.selectChapter(chap);
+  }
+
+  onRowKeydown(event: KeyboardEvent, chap: StudyChapter) {
+    if (event.key === ' ') {
+      event.preventDefault();
+    }
+    this.onRowClick(chap);
+  }
+
+  toggleSelectionMode() {
+    if (!this.canEdit() || this.isOfflineMode || this.totalChapters() <= 1) return;
+    if (this.isSelectionMode()) {
+      this.exitSelectionMode();
+    } else {
+      this.selectedChapterIds.set(new Set());
+      this.isSelectionMode.set(true);
+    }
+  }
+
+  exitSelectionMode() {
+    this.isSelectionMode.set(false);
+    this.selectedChapterIds.set(new Set());
+  }
+
+  isChapterSelected(chapterId: number): boolean {
+    return this.selectedChapterIds().has(chapterId);
+  }
+
+  toggleChapterSelection(chapterId: number) {
+    this.selectedChapterIds.update(set => {
+      const next = new Set(set);
+      if (next.has(chapterId)) {
+        next.delete(chapterId);
+      } else {
+        next.add(chapterId);
+      }
+      return next;
+    });
+  }
+
+  clearSelection() {
+    this.selectedChapterIds.set(new Set());
+  }
+
+  requestBulkDelete() {
+    if (!this.canBulkDelete()) return;
+    this.chaptersDeleteRequested.emit(Array.from(this.selectedChapterIds()));
   }
 
   onEditChapter(event: MouseEvent, chap: StudyChapter) {

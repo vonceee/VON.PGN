@@ -9,7 +9,6 @@ import { Dialog, DialogModule } from '@angular/cdk/dialog';
 import { CreateStudyDialogComponent } from '../dialogs/create-study-dialog/create-study-dialog.component';
 import { ConfirmDeleteDialogComponent } from '../dialogs/confirm-delete-dialog/confirm-delete-dialog.component';
 import { FormsModule } from '@angular/forms';
-import { effect } from '@angular/core';
 import { debounceTime, switchMap, catchError, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ChessBoardComponent } from '@shared/chess';
@@ -92,8 +91,7 @@ export class StudyListComponent implements OnInit {
 
   public capabilities = inject(CapabilitiesService);
   public isOfflineMode = this.capabilities.isOfflineMode();
-  activeTab = signal<'all' | 'my'>(this.capabilities.isOfflineMode() ? 'my' : 'all');
-  isLoggedIn = signal(false);
+  isLoggedIn = computed(() => !!this.authService.currentUser());
   isLoading = signal(false);
   searchQuery = signal('');
   sortBy = signal<'last_updated' | 'alphabetical'>('last_updated');
@@ -112,7 +110,7 @@ export class StudyListComponent implements OnInit {
   refreshTrigger = signal(0);
 
   queryParams = computed(() => ({
-    isMyStudies: this.activeTab() === 'my',
+    isLoggedIn: this.isLoggedIn(),
     search: this.searchQuery(),
     sort: this.sortBy(),
     category: this.categoryFilter(),
@@ -124,13 +122,13 @@ export class StudyListComponent implements OnInit {
       debounceTime(300),
       tap(() => this.isLoading.set(true)),
       switchMap(params => {
-        if (!isPlatformBrowser(this.platformId)) {
+        if (!isPlatformBrowser(this.platformId) || (!this.isOfflineMode && !params.isLoggedIn)) {
           return of({ data: [] });
         }
         const forceRefresh = !!(params.search || params.sort !== 'last_updated' || params.category !== 'all' || params.refresh > 0);
         const categoryVal = params.category === 'all' ? undefined : params.category;
         return this.studyService.getStudies(
-          params.isMyStudies,
+          true,
           categoryVal,
           forceRefresh,
           params.search,
@@ -145,30 +143,13 @@ export class StudyListComponent implements OnInit {
 
   studies = computed(() => this.studiesResult()?.data || []);
 
-  constructor() {
-    effect(() => {
-      this.isLoggedIn.set(!!this.authService.currentUser());
-      if (!this.isLoggedIn() && this.activeTab() === 'my' && !this.isOfflineMode) {
-        this.activeTab.set('all');
-      }
-    });
-  }
-
   ngOnInit() {
     this.route.queryParams.subscribe(params => {
       const category = params['category'];
       if (category === 'opening_repertoire' || category === 'general' || category === 'middlegame' || category === 'endgame' || category === 'lecture') {
         this.categoryFilter.set(category);
       }
-      const tab = params['tab'];
-      if ((tab === 'all' || tab === 'my') && (!this.isOfflineMode || tab === 'my')) {
-        this.activeTab.set(tab);
-      }
     });
-  }
-
-  setTab(tab: 'all' | 'my') {
-    this.activeTab.set(tab);
   }
 
   onSearchInput(event: Event) {

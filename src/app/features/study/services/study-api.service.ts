@@ -108,6 +108,14 @@ export class StudyApiService implements StudyRepository {
   deleteChapter(studyId: number | string, chapterId: number): Observable<any> {
     return this.http.delete(`${this.apiUrl}/studies/${studyId}/chapters/${chapterId}`);
   }
+
+  deleteChapters(studyId: number | string, chapterIds: number[]): Observable<any> {
+    return this.http.post(`${this.apiUrl}/studies/${studyId}/chapters/bulk-delete`, {
+      chapter_ids: chapterIds,
+    }).pipe(
+      tap(() => this.clearCache())
+    );
+  }
   
   reorderChapters(studyId: number | string, chapterIds: number[]): Observable<any> {
     return this.http.post(`${this.apiUrl}/studies/${studyId}/chapters/reorder`, { 

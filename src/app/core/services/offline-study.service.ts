@@ -525,6 +525,43 @@ export class OfflineStudyService implements StudyRepository {
     );
   }
 
+  deleteChapters(studyId: string | number, chapterIds: number[]): Observable<{ success: boolean }> {
+    return from(
+      this.getDb().then((db) => {
+        return new Promise<{ success: boolean }>((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          const numId = Number(studyId);
+          const getReq = !isNaN(numId) ? store.get(numId) : store.get(studyId);
+
+          getReq.onsuccess = () => {
+            const study = getReq.result as Study | undefined;
+            if (!study) {
+              reject({ status: 404, message: 'Study not found' });
+              return;
+            }
+
+            const idSet = new Set(chapterIds.map((id) => String(id)));
+            const remaining = (study.chapters || []).filter((c) => !idSet.has(String(c.id)));
+            if (remaining.length === 0) {
+              reject({ status: 422, message: 'At least one chapter must remain in the study.' });
+              return;
+            }
+
+            study.chapters = remaining;
+            study.chapters_count = remaining.length;
+            study.updated_at = new Date().toISOString();
+
+            const putReq = store.put(study);
+            putReq.onsuccess = () => resolve({ success: true });
+            putReq.onerror = () => reject(putReq.error);
+          };
+          getReq.onerror = () => reject(getReq.error);
+        });
+      })
+    );
+  }
+
   reorderChapters(studyId: string | number, chapterIds: number[]): Observable<{ success: boolean }> {
     return from(
       this.getDb().then((db) => {

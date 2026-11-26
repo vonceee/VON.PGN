@@ -44,6 +44,8 @@ export interface StudyRepository {
 
   deleteChapter(studyId: number | string, chapterId: number): Observable<any>;
 
+  deleteChapters(studyId: number | string, chapterIds: number[]): Observable<any>;
+
   reorderChapters(studyId: number | string, chapterIds: number[]): Observable<any>;
 
   importPgn(studyId: number | string, pgn: string): Observable<any>;

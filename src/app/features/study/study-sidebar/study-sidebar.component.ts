@@ -1,4 +1,4 @@
-import { Component, inject, DestroyRef, signal, computed, input } from '@angular/core';
+import { Component, inject, DestroyRef, signal, computed, input, viewChildren } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Dialog, DialogModule } from '@angular/cdk/dialog';
@@ -10,6 +10,7 @@ import { StudyFacade } from '../facade/study.facade';
 import { StudyChapter } from '../models/study.model';
 
 import { EditChapterDialogComponent, EditChapterDialogResult } from '../dialogs/edit-chapter-dialog/edit-chapter-dialog.component';
+import { ConfirmDeleteDialogComponent } from '../dialogs/confirm-delete-dialog/confirm-delete-dialog.component';
 import { StudySettingsDialogComponent } from '../dialogs/study-settings-dialog/study-settings-dialog.component';
 import { StudyMembersDialogComponent } from '../dialogs/study-members-dialog/study-members-dialog.component';
 import { ExportStudyDialogComponent } from '../dialogs/export-study-dialog/export-study-dialog.component';
@@ -62,6 +63,8 @@ export class StudySidebarComponent {
   activeSection = this.facade.activeSection;
   splitSection = this.facade.splitSection;
   isExpanded = signal(false);
+  isDeletingChapters = signal(false);
+  chaptersLists = viewChildren(ChaptersListComponent);
 
   // Expose signals for Board Sync in StudyComponent template
   newChapterFen = signal('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
@@ -254,6 +257,68 @@ export class StudySidebarComponent {
             }
           });
         }
+      });
+  }
+
+  onBulkDeleteChapters(chapterIds: number[]) {
+    if (!this.canEdit() || this.isOfflineMode || this.isDeletingChapters() || chapterIds.length === 0) return;
+
+    const s = this.study();
+    if (!s) return;
+
+    const idSet = new Set(chapterIds.map(id => Number(id)));
+    const remaining = (s.chapters || []).filter(c => !idSet.has(Number(c.id)));
+    if (remaining.length === 0) {
+      this.toastService.show('At least one chapter must remain in the study.', 'error');
+      return;
+    }
+
+    const count = chapterIds.length;
+    const dialogRef = this.dialog.open<boolean>(ConfirmDeleteDialogComponent, {
+      width: '450px',
+      maxWidth: '95vw',
+      backdropClass: ['bg-black/60'],
+      data: {
+        title: count === 1 ? 'Delete chapter?' : `Delete ${count} chapters?`,
+        message: `Are you sure you want to permanently delete ${count === 1 ? 'this chapter' : `these ${count} chapters`}, including all commentary and moves? This action cannot be undone.`,
+        confirmText: count === 1 ? 'Delete' : `Delete (${count})`,
+      }
+    });
+
+    dialogRef.closed
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((confirmed) => {
+        if (!confirmed) return;
+
+        this.isDeletingChapters.set(true);
+        this.studyService.deleteChapters(s.id, chapterIds).subscribe({
+          next: () => {
+            this.isDeletingChapters.set(false);
+            this.chaptersLists().forEach(list => list.exitSelectionMode());
+            this.toastService.show(
+              count === 1 ? 'Chapter deleted' : `${count} chapters deleted`,
+              'success'
+            );
+
+            const current = this.currentChapter();
+            const currentDeleted = current && idSet.has(Number(current.id));
+            this.studyService.currentStudy.update(curr =>
+              curr ? { ...curr, chapters: remaining, chapters_count: remaining.length } : curr
+            );
+
+            if (currentDeleted) {
+              this.selectChapter(remaining[0]);
+              this.studyService.getStudy(s.id, remaining[0].id);
+            } else {
+              this.studyService.getStudy(s.id);
+            }
+          },
+          error: (err) => {
+            this.isDeletingChapters.set(false);
+            console.error('Failed to delete chapters:', err);
+            this.toastService.show(err.error?.message || 'Failed to delete chapters.', 'error');
+          }
+        });
       });
   }
 
