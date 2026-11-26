@@ -22,37 +22,43 @@ export class MobileDeviceService {
     return isPlatformBrowser(this.platformId) && Capacitor.isNativePlatform();
   }
 
+  get isBrowser(): boolean {
+    return isPlatformBrowser(this.platformId);
+  }
+
   async init(): Promise<void> {
-    if (!this.isNative) return;
+    if (!this.isBrowser) return;
 
-    try {
-      // 1. Status Bar styling (Style.Light gives dark text/icons for white background)
-      await StatusBar.setStyle({ style: Style.Light });
-      await StatusBar.setBackgroundColor({ color: '#FFFFFF' });
-      await StatusBar.setOverlaysWebView({ overlay: false });
-    } catch (e) {
-      console.warn('[MobileDeviceService] StatusBar init error:', e);
-    }
+    if (this.isNative) {
+      try {
+        // 1. Status Bar styling (Style.Light gives dark text/icons for white background)
+        await StatusBar.setStyle({ style: Style.Light });
+        await StatusBar.setBackgroundColor({ color: '#FFFFFF' });
+        await StatusBar.setOverlaysWebView({ overlay: false });
+      } catch (e) {
+        console.warn('[MobileDeviceService] StatusBar init error:', e);
+      }
 
-    try {
-      // 2. Hardware Back Button handling on Android
-      await App.addListener('backButton', ({ canGoBack }) => {
-        this.ngZone.run(() => {
-          const currentUrl = this.router.url;
-          if (currentUrl.startsWith('/study/') && currentUrl !== '/study') {
-            this.router.navigate(['/study']);
-          } else if (canGoBack) {
-            window.history.back();
-          } else {
-            App.exitApp();
-          }
+      try {
+        // 2. Hardware Back Button handling on Android
+        await App.addListener('backButton', ({ canGoBack }) => {
+          this.ngZone.run(() => {
+            const currentUrl = this.router.url;
+            if (currentUrl.startsWith('/study/') && currentUrl !== '/study') {
+              this.router.navigate(['/study']);
+            } else if (canGoBack) {
+              window.history.back();
+            } else {
+              App.exitApp();
+            }
+          });
         });
-      });
-    } catch (e) {
-      console.warn('[MobileDeviceService] BackButton listener error:', e);
+      } catch (e) {
+        console.warn('[MobileDeviceService] BackButton listener error:', e);
+      }
     }
 
-    // 3. Check for native PGN bridge (cold launch from File Explorer)
+    // 3. Check for native PGN bridge (cold launch from File Explorer in Mobile or Electron)
     try {
       const nativeBridge = (window as any).NativePgnBridge;
       if (nativeBridge && typeof nativeBridge.getPendingPgn === 'function') {
@@ -74,6 +80,32 @@ export class MobileDeviceService {
           this.handleIncomingPgn(detail.name || 'Imported Study', detail.pgn);
         }
       });
+    });
+
+    // 5. Global Drag & Drop handler for PGN files (Desktop / Web)
+    window.addEventListener('dragover', (e: DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+    });
+
+    window.addEventListener('drop', (e: DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const files = e.dataTransfer?.files;
+      if (files && files.length > 0) {
+        const file = files[0];
+        const fileName = file.name || '';
+        if (fileName.toLowerCase().endsWith('.pgn') || file.type.includes('pgn') || file.type.includes('text')) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const content = reader.result as string;
+            this.ngZone.run(() => {
+              this.handleIncomingPgn(fileName, content);
+            });
+          };
+          reader.readAsText(file);
+        }
+      }
     });
   }
 

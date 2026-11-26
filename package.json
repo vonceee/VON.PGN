@@ -1,6 +1,9 @@
 {
   "name": "vonchess",
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "VON CHESS Desktop PGN Reader",
+  "author": "VON CHESS",
+  "main": "electron/dist/main.js",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -13,6 +16,11 @@
     "serve:ssr:vonchess": "node dist/vonchess/server/server.mjs",
     "build:staging": "ng build --configuration staging",
     "build:mobile": "ng build --configuration mobile",
+    "build:desktop": "ng build --configuration desktop",
+    "build:electron": "tsc -p electron/tsconfig.json",
+    "electron:dev": "npm run build:desktop && npm run build:electron && electron .",
+    "electron:pack": "npm run build:desktop && npm run build:electron && electron-builder --dir",
+    "electron:dist": "npm run build:desktop && npm run build:electron && electron-builder",
     "cap:sync": "cap sync",
     "cap:open:android": "cap open android",
     "serve:staging": "npm run build:staging && npx wrangler dev --port 8787 --local",
@@ -69,6 +77,8 @@
     "@types/express": "^5.0.1",
     "@types/node": "^20.17.19",
     "@typescript-eslint/utils": "^8.58.0",
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0",
     "eslint": "^10.1.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.5",
@@ -80,5 +90,39 @@
     "typescript-eslint": "^8.58.0",
     "vitest": "^4.0.8",
     "wrangler": "^4.83.0"
+  },
+  "build": {
+    "appId": "net.vonchess.desktop",
+    "productName": "VON CHESS",
+    "directories": {
+      "output": "dist/desktop"
+    },
+    "files": [
+      "dist/von-pgn/browser/**/*",
+      "electron/dist/**/*",
+      "electron/icon.png"
+    ],
+    "fileAssociations": [
+      {
+        "ext": "pgn",
+        "name": "Chess PGN File",
+        "description": "Portable Game Notation Chess File",
+        "role": "Viewer"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "electron/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "VON CHESS"
+    }
   }
 }

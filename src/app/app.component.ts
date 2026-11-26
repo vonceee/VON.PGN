@@ -30,6 +30,7 @@ export class App {
 
   constructor() {
     this.mobileDeviceService.init();
+    this.databaseStatusService.wakeBackendServices();
     // Router events subscription to toggle the global loading state
     this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
