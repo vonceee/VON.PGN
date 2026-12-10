@@ -131,17 +131,6 @@ export const routes: Routes = [
 
 
       {
-        path: 'learn/:courseSlug',
-        loadComponent: () =>
-          import('./features/learn/learn.component').then((m) => m.LearnComponent),
-        title: 'Learn',
-        data: {
-          description:
-            'Study chess lessons with interactive boards, chapter navigation, and course materials.',
-        },
-        resolve: { seo: seoResolver },
-      },
-      {
         path: 'study',
         loadComponent: () =>
           import('./features/study/study-list/study-list.component').then((m) => m.StudyListComponent),
@@ -352,17 +341,6 @@ export const routes: Routes = [
               ),
           },
         ]
-      },
-      {
-        path: 'roadmap',
-        loadComponent: () =>
-          import('./features/roadmap/roadmap.component').then((m) => m.RoadmapComponent),
-        title: 'Roadmap',
-        data: {
-          description:
-            'Follow a structured chess curriculum from beginner to advanced with the vonchess roadmap.',
-        },
-        resolve: { seo: seoResolver },
       },
       {
         path: 'privacy-policy',

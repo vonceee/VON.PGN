@@ -366,6 +366,10 @@ export class StudyService {
     return this.repository.deleteStudy(id);
   }
 
+  getStudyRaw(id: number | string): Observable<{ data: Study }> {
+    return this.repository.getStudyRaw(id);
+  }
+
   getStudy(id: number | string, targetChapterId?: number): void {
     this.isLoading.set(true);
     const fetch$ = this.repository.getStudyRaw(id);
@@ -450,8 +454,15 @@ export class StudyService {
     });
   }
 
-  addChapter(studyId: number | string, name: string, fen?: string, orientation?: 'white' | 'black', pgn?: string): Observable<any> {
-    return this.repository.addChapter(studyId, name, fen, orientation, pgn);
+  addChapter(
+    studyId: number | string,
+    name: string,
+    fen?: string,
+    orientation?: 'white' | 'black',
+    pgn?: string,
+    afterChapterId?: number
+  ): Observable<any> {
+    return this.repository.addChapter(studyId, name, fen, orientation, pgn, afterChapterId);
   }
 
   updateChapter(studyId: number | string, chapterId: number, data: any): Observable<any> {
@@ -535,8 +546,8 @@ export class StudyService {
     return this.api.clearStudyChat(studyId);
   }
 
-  importPgn(studyId: number | string, pgn: string): Observable<any> {
-    return this.repository.importPgn(studyId, pgn);
+  importPgn(studyId: number | string, pgn: string, afterChapterId?: number): Observable<any> {
+    return this.repository.importPgn(studyId, pgn, afterChapterId);
   }
 
   exportPgn(studyId: number | string, chapterIds?: number[]): void {

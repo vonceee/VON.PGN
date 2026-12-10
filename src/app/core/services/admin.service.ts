@@ -11,61 +11,6 @@ export class AdminService {
   private http = inject(HttpClient);
   private apiUrl = environment.apiUrl + '/admin';
 
-  // Courses
-  getCourses(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/courses`);
-  }
-
-  getCourse(id: number): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/courses/${id}`);
-  }
-
-  createCourse(data: any): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/courses`, data);
-  }
-
-  updateCourse(id: number, data: any): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/courses/${id}`, data);
-  }
-
-  deleteCourse(id: number): Observable<any> {
-    return this.http.delete<any>(`${this.apiUrl}/courses/${id}`);
-  }
-
-  // Chapters
-  getChapter(id: number): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/chapters/${id}`);
-  }
-
-  createChapter(data: any): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/chapters`, data);
-  }
-
-  updateChapter(id: number, data: any): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/chapters/${id}`, data);
-  }
-
-  deleteChapter(id: number): Observable<any> {
-    return this.http.delete<any>(`${this.apiUrl}/chapters/${id}`);
-  }
-
-  // Lessons
-  getLesson(id: number): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/lessons/${id}`);
-  }
-
-  createLesson(data: any): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/lessons`, data);
-  }
-
-  updateLesson(id: number, data: any): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/lessons/${id}`, data);
-  }
-
-  deleteLesson(id: number): Observable<any> {
-    return this.http.delete<any>(`${this.apiUrl}/lessons/${id}`);
-  }
-
   // Tournaments
   getTournaments(): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/tournaments`);

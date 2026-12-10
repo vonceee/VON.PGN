@@ -15,7 +15,6 @@ export class AdminDashboardComponent implements OnInit {
   private adminService = inject(AdminService);
   private coachService = inject(CoachService);
 
-  coursesCount = signal(0);
   coachesCount = computed(() => this.coachService.coaches().length);
   recentEnrollments = signal<any[]>([]);
 
@@ -23,11 +22,6 @@ export class AdminDashboardComponent implements OnInit {
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
-      this.adminService.getCourses().subscribe({
-        next: (data) => this.coursesCount.set(data.length),
-        error: () => { }
-      });
-
       this.loadRecentEnrollments();
     }
   }

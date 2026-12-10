@@ -90,8 +90,6 @@ export class UserService {
     this.currentUser.update((user) => {
       if (!user) return null;
       const progress = user.progress ?? {
-        completedLessonIds: [],
-        lastActiveLessonId: null,
         currentStreakDays: 0,
         totalPuzzlesSolved: 0,
         puzzleRating: 1200,
@@ -172,21 +170,6 @@ export class UserService {
     if (search) params['search'] = search;
     return this.http
       .get<PaginatedResponse<FollowUser>>(`${environment.apiUrl}/users/${userId}/following`, { params });
-  }
-
-  completeLecture(lessonId: string) {
-    return this.http
-      .post<{
-        message: string;
-        new_badges: Badge[];
-        user: { data: UserProfile };
-      }>(`${environment.apiUrl}/progress/complete-lecture`, { lesson_id: lessonId })
-      .pipe(
-        tap((response) => {
-          this.currentUser.set(response.user.data);
-          this.cacheProfile(response.user.data);
-        }),
-      );
   }
 
   updateBio(bio: string) {

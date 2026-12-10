@@ -7,10 +7,6 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Server,
   },
   {
-    path: 'learn/:courseSlug',
-    renderMode: RenderMode.Server,
-  },
-  {
     path: 'coaches/:id',
     renderMode: RenderMode.Server,
   },

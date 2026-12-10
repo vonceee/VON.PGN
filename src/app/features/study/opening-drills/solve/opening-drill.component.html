@@ -12,29 +12,14 @@
     <!-- Right Column: Sidebar (Active controls or Completion summary) -->
     <div class="w-full lg:w-[400px] flex flex-col gap-4 shrink-0 min-h-0 lg:h-full lg:overflow-y-auto">
       @if (viewState() === 'active') {
-      <app-drill-sidebar
-        [selectedStudy]="selectedStudy()"
-        [currentChapter]="currentChapter()"
-        [accuracy]="drillAccuracy()"
-        [currentPathIndex]="currentPathIndex()"
-        [totalPaths]="drillPaths().length"
-        [currentChapterIndex]="currentChapterIndex()"
-        [totalChapters]="chapters().length"
-        [lastMistake]="lastMistake()"
-        [isRetryMode]="isRetryMode()"
-        (pause)="quitActiveDrill()"
-        (cancelRetry)="cancelRetry()"
-      />
+      <app-drill-sidebar [selectedStudy]="selectedStudy()" [chapters]="chapters()"
+        [currentPathIndex]="currentPathIndex()" [totalPaths]="drillPaths().length"
+        [currentChapterIndex]="currentChapterIndex()" [totalChapters]="chapters().length" [lastMistake]="lastMistake()"
+        [canRestart]="currentChapterIndex() > 0 || hasMadeMove()" (chapterSelect)="selectStartingChapter($event)"
+        (pause)="quitActiveDrill()" (restart)="restartRepertoire()" />
       } @else if (viewState() === 'success') {
-      <app-drill-summary
-        [studyId]="selectedStudy()?.id"
-        [studyName]="selectedStudy()?.name"
-        [accuracy]="drillAccuracy()"
-        [correctCount]="correctCount()"
-        [mistakes]="drillMistakes()"
-        (restart)="restartRepertoire()"
-        (backToSelection)="quitActiveDrill()"
-      />
+      <app-drill-summary [studyId]="selectedStudy()?.id" [studyName]="selectedStudy()?.name"
+        (restart)="restartRepertoire()" (backToSelection)="quitActiveDrill()" />
       }
     </div>
   </div>

@@ -9,7 +9,6 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const token = authService.getToken();
 
   const publicPaths = [
-    '/courses',
     '/activity-logs',
     '/pcap',
   ];

@@ -9,21 +9,6 @@ export interface MovePath {
 }
 
 /**
- * Diagnostic record of an incorrect move made during an opening drill.
- */
-export interface PracticeMistake {
-  id: string;
-  chapterIndex: number;
-  chapterName: string;
-  pathIndex: number;
-  moveIndex: number;
-  playedMove: string;
-  correctMove: string;
-  preMistakeFen: string;
-  movesBefore: string[];
-}
-
-/**
  * Real-time feedback alert data for a mistake made during active drilling.
  */
 export interface MistakeAlert {
@@ -32,4 +17,22 @@ export interface MistakeAlert {
   studyId: number | string;
   chapterId: number;
   chapterName: string;
+}
+
+/**
+ * Lifecycle status of a locally saved opening drill session.
+ */
+export type OpeningDrillProgressStatus = 'in_progress' | 'completed';
+
+/**
+ * Persisted chapter-level checkpoint for an opening repertoire drill.
+ */
+export interface OpeningDrillProgress {
+  studyId: string;
+  chapterId: number;
+  chapterIndex: number;
+  chapterName: string;
+  totalChapters: number;
+  status: OpeningDrillProgressStatus;
+  updatedAt: number;
 }

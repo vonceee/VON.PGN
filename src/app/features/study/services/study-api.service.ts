@@ -88,14 +88,24 @@ export class StudyApiService implements StudyRepository {
     return this.http.get<{ data: Study }>(`${this.apiUrl}/studies/${id}`);
   }
 
-  addChapter(studyId: number | string, name: string, fen?: string, orientation?: 'white' | 'black', pgn?: string): Observable<any> {
-    const body: any = { 
-      name, 
+  addChapter(
+    studyId: number | string,
+    name: string,
+    fen?: string,
+    orientation?: 'white' | 'black',
+    pgn?: string,
+    afterChapterId?: number
+  ): Observable<any> {
+    const body: any = {
+      name,
       initial_fen: fen,
-      orientation: orientation 
+      orientation: orientation,
     };
     if (pgn) {
       body.pgn = pgn;
+    }
+    if (afterChapterId !== undefined && afterChapterId !== null) {
+      body.after_chapter_id = afterChapterId;
     }
     return this.http.post(`${this.apiUrl}/studies/${studyId}/chapters`, body);
   }
@@ -151,8 +161,12 @@ export class StudyApiService implements StudyRepository {
     return this.http.delete(`${this.apiUrl}/studies/${studyId}/messages`);
   }
 
-  importPgn(studyId: number | string, pgn: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/studies/${studyId}/import-pgn`, { pgn }).pipe(
+  importPgn(studyId: number | string, pgn: string, afterChapterId?: number): Observable<any> {
+    const body: any = { pgn };
+    if (afterChapterId !== undefined && afterChapterId !== null) {
+      body.after_chapter_id = afterChapterId;
+    }
+    return this.http.post(`${this.apiUrl}/studies/${studyId}/import-pgn`, body).pipe(
       tap(() => this.clearCache())
     );
   }

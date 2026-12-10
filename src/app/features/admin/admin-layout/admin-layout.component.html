@@ -68,23 +68,7 @@
           }
         </a>
 
-        <!-- 3. Courses -->
-        <a routerLink="/admin/courses" routerLinkActive="bg-[#e8f0fe] text-[#0b57d0] font-medium"
-          (click)="closeMobileSidebar()" [class.justify-center]="isCollapsed()"
-          class="flex items-center gap-3 px-3.5 py-2 rounded-full text-sm text-slate-700 hover:bg-[#f0f4f9] transition-colors group cursor-pointer"
-          [title]="'Course Management'">
-          <!-- Course / Video Icon -->
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="23 7 16 12 23 17 23 7" />
-            <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
-          </svg>
-          @if (!isCollapsed()) {
-          <span class="truncate">Courses</span>
-          }
-        </a>
-
-        <!-- 4. World Championships -->
+        <!-- 3. World Championships -->
         <a routerLink="/admin/world-championships-editor" routerLinkActive="bg-[#e8f0fe] text-[#0b57d0] font-medium"
           (click)="closeMobileSidebar()" [class.justify-center]="isCollapsed()"
           class="flex items-center gap-3 px-3.5 py-2 rounded-full text-sm text-slate-700 hover:bg-[#f0f4f9] transition-colors group cursor-pointer"
@@ -219,15 +203,6 @@
             <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
           </svg>
           Dashboard Overview
-        </a>
-
-        <a routerLink="/admin/course/new" (click)="userMenuOpen.set(false)"
-          class="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors">
-          <svg class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
-          New Course Editor
         </a>
 
         <a routerLink="/" (click)="userMenuOpen.set(false)"

@@ -68,9 +68,6 @@ export interface UserPreferences {
 }
 
 export interface UserProgress {
-  completedLessonIds: string[];
-  lastActiveLessonId: string | null;
-
   currentStreakDays: number;
   totalPuzzlesSolved: number;
 

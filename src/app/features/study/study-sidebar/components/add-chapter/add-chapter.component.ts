@@ -1,7 +1,7 @@
-import { Component, input, output, signal, effect, model, inject } from '@angular/core';
+import { Component, input, output, signal, computed, model } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Study } from '../../../models/study.model';
+import { Study, StudyChapter } from '../../../models/study.model';
 import { SelectComponent, SelectItem, TextInputComponent } from '@shared/ui';
 
 export type ChapterTab = 'empty' | 'editor' | 'fen' | 'pgn';
@@ -15,6 +15,7 @@ export type ChapterTab = 'empty' | 'editor' | 'fen' | 'pgn';
 export class AddChapterComponent {
 
   study = input.required<Study | null>();
+  currentChapter = input<StudyChapter | null>(null);
   canEdit = input.required<boolean>();
 
   newChapterActiveTab = model<ChapterTab>('empty');
@@ -47,14 +48,15 @@ export class AddChapterComponent {
     { id: 'pgn', label: 'PGN file/text' },
   ];
 
-  constructor() {
-    effect(() => {
-      const s = this.study();
-      if (s) {
-        this.newChapterName.set(`Chapter ${(s.chapters?.length ?? 0) + 1}`);
-      }
-    });
-  }
+  targetChapterPosition = computed(() => {
+    const chapters = this.study()?.chapters || [];
+    const current = this.currentChapter();
+    if (current) {
+      const idx = chapters.findIndex(c => String(c.id) === String(current.id));
+      if (idx !== -1) return idx + 2;
+    }
+    return chapters.length + 1;
+  });
 
   onTabChange(tab: ChapterTab) {
     this.newChapterActiveTab.set(tab);
@@ -65,7 +67,6 @@ export class AddChapterComponent {
   }
 
   isNewChapterFormValid(): boolean {
-    if (!this.newChapterName().trim()) return false;
     if (this.newChapterActiveTab() === 'pgn' && !this.newChapterPgn().trim()) return false;
     if (this.newChapterActiveTab() === 'fen' && !this.newChapterFen().trim()) return false;
     return true;
@@ -101,8 +102,10 @@ export class AddChapterComponent {
   submitNewChapter() {
     if (!this.isNewChapterFormValid()) return;
 
+    const resolvedName = this.newChapterName().trim() || `Chapter ${this.targetChapterPosition()}`;
+
     this.chapterCreated.emit({
-      name: this.newChapterName().trim(),
+      name: resolvedName,
       type: this.newChapterActiveTab(),
       orientation: this.newChapterOrientation(),
       fen: this.newChapterFen(),

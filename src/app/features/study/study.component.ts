@@ -223,19 +223,26 @@ export class StudyComponent implements OnInit, OnDestroy {
     const s = this.facade.study();
     if (!s) return;
 
+    const activeChapter = this.facade.currentChapter();
+    const afterChapterId = activeChapter?.id;
+    const activeIdx = activeChapter
+      ? (s.chapters || []).findIndex(c => String(c.id) === String(activeChapter.id))
+      : -1;
+    const targetPosition = activeIdx !== -1 ? activeIdx + 2 : (s.chapters?.length || 0) + 1;
+
     const dialogRef = this.dialog.open<AddChapterDialogResult>(AddChapterDialogComponent, {
       width: '450px',
       maxWidth: '95vw',
       backdropClass: ['bg-black/60'],
       data: {
-        nextChapterIndex: (s.chapters?.length || 0) + 1,
+        nextChapterIndex: targetPosition,
       },
     });
 
     dialogRef.closed.subscribe((result) => {
       if (!result) return;
       if (result.pgn && result.pgn.trim()) {
-        this.studyService.importPgn(s.id, result.pgn).subscribe({
+        this.studyService.importPgn(s.id, result.pgn, afterChapterId).subscribe({
           next: (res: any) => {
             const firstNew = (res.data?.chapters || res.chapters)?.[0];
             this.toastService.show('Chapter imported!', 'success');
@@ -244,7 +251,7 @@ export class StudyComponent implements OnInit, OnDestroy {
           error: () => this.toastService.show('Failed to import PGN', 'error'),
         });
       } else {
-        this.studyService.addChapter(s.id, result.name).subscribe({
+        this.studyService.addChapter(s.id, result.name, undefined, undefined, undefined, afterChapterId).subscribe({
           next: (res: any) => {
             const newChap = res.data ?? res;
             this.toastService.show('Chapter added!', 'success');

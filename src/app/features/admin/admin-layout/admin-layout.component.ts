@@ -126,10 +126,6 @@ export class AdminLayoutComponent implements OnInit {
     const url = this.router.url;
     if (url.includes('/admin/users')) {
       this.pageTitle.set('User Management');
-    } else if (url.includes('/admin/courses')) {
-      this.pageTitle.set('Course Management');
-    } else if (url.includes('/admin/course/new')) {
-      this.pageTitle.set('New Course Editor');
     } else if (url.includes('/admin/coaches')) {
       this.pageTitle.set('Coach Management');
     } else if (url.includes('/admin/coach/')) {

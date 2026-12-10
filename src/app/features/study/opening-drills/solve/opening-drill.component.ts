@@ -1,19 +1,18 @@
 import { Component, inject, signal, computed, ViewChild, OnInit, OnDestroy, ChangeDetectionStrategy, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { StudyService } from '../../services/study.service';
+import { OpeningDrillProgressService } from '../services/opening-drill-progress.service';
 import { AudioService } from '../../../../core/services/audio.service';
 import { ToastService } from '../../../../core/services/toast.service';
-import { environment } from '../../../../../environments/environment';
 import { Study, StudyChapter, MoveNode } from '../../models/study.model';
 import { buildTreeFromMoves } from '../../../../core/utils/chess-tree.utils';
 import { ChessBoardComponent } from '@shared/chess';
-import { MovePath, PracticeMistake, MistakeAlert } from './models/opening-drill.model';
+import { MovePath, MistakeAlert } from './models/opening-drill.model';
 import { DrillSidebarComponent, DrillSummaryComponent } from './components';
 
-export type { MovePath, PracticeMistake, MistakeAlert } from './models/opening-drill.model';
+export type { MovePath, MistakeAlert } from './models/opening-drill.model';
 
 @Component({
   selector: 'app-opening-drill',
@@ -33,13 +32,12 @@ export type { MovePath, PracticeMistake, MistakeAlert } from './models/opening-d
   },
 })
 export class OpeningDrillComponent implements OnInit, OnDestroy {
-  private http = inject(HttpClient);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private studyService = inject(StudyService);
+  private drillProgressService = inject(OpeningDrillProgressService);
   private audioService = inject(AudioService);
   private toastService = inject(ToastService);
-  private apiUrl = environment.apiUrl;
   private platformId = inject(PLATFORM_ID);
 
   @ViewChild('board') boardComponent!: ChessBoardComponent;
@@ -47,7 +45,6 @@ export class OpeningDrillComponent implements OnInit, OnDestroy {
   // View state: 'active' | 'success'
   viewState = signal<'active' | 'success'>('active');
   isLoading = signal(false);
-  isRetryMode = signal(false);
 
   // Active training state
   selectedStudy = signal<Study | null>(null);
@@ -82,21 +79,14 @@ export class OpeningDrillComponent implements OnInit, OnDestroy {
   // Interactive logs / list of moves played in current path
   movesDrilled = signal<{ san: string; playedBy: 'student' | 'opponent'; correct: boolean }[]>([]);
 
-  // Mistake tracker
+  // Mistake hint & restart state
   lastMistake = signal<MistakeAlert | null>(null);
-  drillMistakes = signal<PracticeMistake[]>([]);
+  hasMadeMove = signal(false);
 
-  // Statistics
-  attemptsCount = signal(0);
-  correctCount = signal(0);
-  drillAccuracy = computed(() => {
-    const att = this.attemptsCount();
-    if (att === 0) return 100;
-    return Math.round((this.correctCount() / att) * 100);
-  });
-
-  // Opponent thinking timer
+  // Opponent thinking & transition timers
   private opponentTimer: any;
+  private advanceTimer: any;
+  private startTimer: any;
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
@@ -110,12 +100,30 @@ export class OpeningDrillComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    if (this.opponentTimer) clearTimeout(this.opponentTimer);
+    this.clearTimers();
+  }
+
+  private clearTimers(): void {
+    if (this.opponentTimer) {
+      clearTimeout(this.opponentTimer);
+      this.opponentTimer = null;
+    }
+    if (this.advanceTimer) {
+      clearTimeout(this.advanceTimer);
+      this.advanceTimer = null;
+    }
+    if (this.startTimer) {
+      clearTimeout(this.startTimer);
+      this.startTimer = null;
+    }
   }
 
   loadRepertoire(studyId: string | number) {
+    this.clearTimers();
     this.isLoading.set(true);
-    this.http.get<{ data: Study }>(`${this.apiUrl}/studies/${studyId}`).subscribe({
+    this.lastMistake.set(null);
+
+    this.studyService.getStudyRaw(studyId).subscribe({
       next: (res) => {
         const fullStudy = res.data;
         this.selectedStudy.set(fullStudy);
@@ -128,12 +136,13 @@ export class OpeningDrillComponent implements OnInit, OnDestroy {
           return;
         }
 
+        const resumeChapterIndex = this.drillProgressService.resolveResumeChapterIndex(fullStudy.id, chaps);
+
         // Initialize drilling
         this.chapters.set(chaps);
-        this.currentChapterIndex.set(0);
-        this.attemptsCount.set(0);
-        this.correctCount.set(0);
-        this.drillMistakes.set([]);
+        this.currentChapterIndex.set(resumeChapterIndex);
+        this.hasMadeMove.set(false);
+        this.boardInteractive.set(true);
 
         this.startChapterDrill();
         this.viewState.set('active');
@@ -213,7 +222,34 @@ export class OpeningDrillComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (this.currentChapterIndex() > 0) {
+      this.persistCurrentChapterProgress();
+    }
+
     this.startPathDrill();
+  }
+
+  private persistCurrentChapterProgress(): void {
+    const study = this.selectedStudy();
+    const chapter = this.currentChapter();
+    const chaptersList = this.chapters();
+    if (!study || !chapter || chaptersList.length === 0) return;
+
+    this.drillProgressService.saveChapterProgress(
+      study.id,
+      chapter,
+      this.currentChapterIndex(),
+      chaptersList.length
+    );
+  }
+
+  private completeRepertoire(): void {
+    const study = this.selectedStudy();
+    if (study) {
+      this.drillProgressService.markCompleted(study.id, this.chapters());
+    }
+    this.boardInteractive.set(false);
+    this.viewState.set('success');
   }
 
   /**
@@ -234,19 +270,18 @@ export class OpeningDrillComponent implements OnInit, OnDestroy {
 
     if (currentChapterIdx + 1 < chaptersList.length) {
       this.currentChapterIndex.set(currentChapterIdx + 1);
-      setTimeout(() => this.startChapterDrill(), 0);
+      this.startTimer = setTimeout(() => {
+        this.startTimer = null;
+        this.startChapterDrill();
+      }, 0);
     } else {
       // Repertoire finished!
-      this.boardInteractive.set(false);
-      this.viewState.set('success');
+      this.completeRepertoire();
     }
   }
 
   startPathDrill() {
-    if (this.opponentTimer) {
-      clearTimeout(this.opponentTimer);
-      this.opponentTimer = null;
-    }
+    this.clearTimers();
 
     const path = this.currentPath();
     const chapter = this.currentChapter();
@@ -265,7 +300,10 @@ export class OpeningDrillComponent implements OnInit, OnDestroy {
     this.drillStatusClass.set('info');
 
     // Run drill turn controller
-    setTimeout(() => this.checkNextTurn(), 300);
+    this.startTimer = setTimeout(() => {
+      this.startTimer = null;
+      this.checkNextTurn();
+    }, 300);
   }
 
   // ── Sequential Tree Path Compiler ──────────────────────────
@@ -324,7 +362,10 @@ export class OpeningDrillComponent implements OnInit, OnDestroy {
       this.audioService.playNotification();
 
       // Flash board border or show brief overlay, then load next variation path
-      setTimeout(() => this.advanceDrill(), 1500);
+      this.advanceTimer = setTimeout(() => {
+        this.advanceTimer = null;
+        this.advanceDrill();
+      }, 1500);
       return;
     }
 
@@ -383,7 +424,14 @@ export class OpeningDrillComponent implements OnInit, OnDestroy {
     const idx = this.currentIndex();
     const targetMove = path.moves[idx];
 
-    this.attemptsCount.update(c => c + 1);
+    this.hasMadeMove.set(true);
+
+    const study = this.selectedStudy();
+    const chapter = this.currentChapter();
+    const existing = study ? this.drillProgressService.getProgress(study.id) : null;
+    if (chapter && (existing?.status !== 'in_progress' || String(existing.chapterId) !== String(chapter.id))) {
+      this.persistCurrentChapterProgress();
+    }
 
     const playedSan = event.move.san;
     const playedUci = event.move.from + event.move.to;
@@ -395,7 +443,6 @@ export class OpeningDrillComponent implements OnInit, OnDestroy {
 
     if (isCorrect) {
       // Correct Move!
-      this.correctCount.update(c => c + 1);
       this.audioService.playMoveSound(playedSan);
       this.lastMistake.set(null);
 
@@ -419,14 +466,6 @@ export class OpeningDrillComponent implements OnInit, OnDestroy {
       this.drillStatusMessage.set(`Incorrect move ${playedSan}! Try again.`);
       this.drillStatusClass.set('error');
 
-      const study = this.selectedStudy();
-      const chapter = this.currentChapter();
-
-      const preMistakeFen = idx === 0 ? (chapter?.initial_fen || 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1')
-        : path.moves[idx - 1].fen;
-
-      const movesBefore = path.moves.slice(0, idx).map(m => m.san);
-
       if (study && chapter) {
         this.lastMistake.set({
           played: playedSan,
@@ -435,26 +474,6 @@ export class OpeningDrillComponent implements OnInit, OnDestroy {
           chapterId: chapter.id,
           chapterName: chapter.name
         });
-
-        // Save mistake for success screen summary review
-        const mistakeId = `${chapter.id}_${this.currentPathIndex()}_${idx}`;
-        const alreadyExists = this.drillMistakes().some(m => m.id === mistakeId);
-        if (!alreadyExists) {
-          this.drillMistakes.update(list => [
-            ...list,
-            {
-              id: mistakeId,
-              chapterIndex: this.currentChapterIndex(),
-              chapterName: chapter.name,
-              pathIndex: this.currentPathIndex(),
-              moveIndex: idx,
-              playedMove: playedSan,
-              correctMove: targetSan,
-              preMistakeFen,
-              movesBefore
-            }
-          ]);
-        }
       }
 
       // TRADEOFF: Calls component-level undoMove() instead of visually re-setting FEN to pop invalid chess.js state entries, keeping board drag interactive.
@@ -469,20 +488,8 @@ export class OpeningDrillComponent implements OnInit, OnDestroy {
    * Evaluates progression of variations, moving from branch to branch and chapter to chapter.
    * 
    * WHY: Coordinates the macro-level transition machine between lines and chapters.
-   *      Supports auto-redirection back to the summary screen if completing a variation in retry mode.
-   * 
-   * ASSUMPTIONS/EDGE CASES:
-   * - AI-GENERATED WORKAROUND: Hijacks standard path incrementation when `isRetryMode()` is enabled
-   *   to return the user back to their summary overview upon successful resolution of the weak spot.
    */
   advanceDrill() {
-    if (this.isRetryMode()) {
-      this.isRetryMode.set(false);
-      this.boardInteractive.set(false);
-      this.viewState.set('success');
-      return;
-    }
-
     const paths = this.drillPaths();
     const currentIdx = this.currentPathIndex();
 
@@ -500,101 +507,51 @@ export class OpeningDrillComponent implements OnInit, OnDestroy {
         this.startChapterDrill();
       } else {
         // Repertoire finished!
-        this.boardInteractive.set(false);
-        this.viewState.set('success');
+        this.completeRepertoire();
       }
     }
   }
 
   // ── Reset Drilling / Back Action ────────────────────────────
   quitActiveDrill() {
-    if (this.opponentTimer) clearTimeout(this.opponentTimer);
+    this.clearTimers();
     this.router.navigate(['/study/drills']);
   }
 
+  /**
+   * Jumps immediately to a user-selected starting chapter and continues drilling from there.
+   */
+  selectStartingChapter(chapterIndex: number) {
+    const chaptersList = this.chapters();
+    if (chapterIndex < 0 || chapterIndex >= chaptersList.length) {
+      return;
+    }
+
+    this.clearTimers();
+    const study = this.selectedStudy();
+    if (study && chapterIndex === 0) {
+      this.drillProgressService.clearProgress(study.id);
+    }
+
+    this.lastMistake.set(null);
+    this.hasMadeMove.set(false);
+    this.currentChapterIndex.set(chapterIndex);
+    this.boardInteractive.set(true);
+    this.viewState.set('active');
+    this.startChapterDrill();
+  }
+
   restartRepertoire() {
-    this.attemptsCount.set(0);
-    this.correctCount.set(0);
+    this.clearTimers();
+    const study = this.selectedStudy();
+    if (study) {
+      this.drillProgressService.clearProgress(study.id);
+    }
+    this.lastMistake.set(null);
+    this.hasMadeMove.set(false);
     this.currentChapterIndex.set(0);
-    this.drillMistakes.set([]);
     this.boardInteractive.set(true);
     this.startChapterDrill();
     this.viewState.set('active');
-  }
-
-  /**
-   * Configures active training signals to focus on a previously played mistake position.
-   * 
-   * WHY: Builds context around a target weak spot by loading FEN right before the mistake,
-   *      restoring path indices, auto-detecting orientation, and loading all prefix moves into the logs.
-   * 
-   * @param  mistake  The structured `PracticeMistake` record containing historical coordinates.
-   * 
-   * ASSUMPTIONS/EDGE CASES:
-   * - Orientation tags are parsed dynamically to maintain turn constraints.
-   * - Pre-populates the move log context so the visual UI lists the moves leading up to the mistake FEN.
-   */
-  retryMistakePosition(mistake: PracticeMistake) {
-    // Clear last mistake panel
-    this.lastMistake.set(null);
-
-    // AI-GENERATED WORKAROUND: Hijacks isRetryMode and active signal coordinates to target an isolated mistake variation.
-    this.isRetryMode.set(true);
-
-    // Set active training parameters to point exactly to this mistake's context
-    this.currentChapterIndex.set(mistake.chapterIndex);
-
-    // Reset chapter's path and moves tree
-    const chapter = this.chapters()[mistake.chapterIndex];
-    if (!chapter) return;
-
-    // Auto-detect orientation
-    let orientation: 'white' | 'black' = 'white';
-    const pgnOrientation = chapter.pgn_tags?.['Orientation'] || chapter.pgn_tags?.['orientation'];
-    if (pgnOrientation) {
-      orientation = pgnOrientation.toLowerCase() === 'black' ? 'black' : 'white';
-    } else {
-      orientation = (chapter.orientation === 'black') ? 'black' : 'white';
-    }
-    this.boardOrientation.set(orientation);
-
-    const rawMoves = chapter.moves;
-    const initialFen = chapter.initial_fen || 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-    const parsedTree = buildTreeFromMoves(rawMoves, initialFen);
-    const paths = this.compilePaths(parsedTree);
-    this.drillPaths.set(paths);
-
-    // Point to the specific path and move index of the mistake
-    this.currentPathIndex.set(mistake.pathIndex);
-    this.currentIndex.set(mistake.moveIndex);
-    this.boardFen.set(mistake.preMistakeFen);
-
-    // Load moves drilled context so far
-    const path = paths[mistake.pathIndex];
-    const sequence: { san: string; playedBy: 'student' | 'opponent'; correct: boolean }[] = [];
-    const studentColor = orientation.toLowerCase();
-
-    for (let i = 0; i < mistake.moveIndex; i++) {
-      const moveNode = path.moves[i];
-      const moveColor = this.getMoveColor(moveNode);
-      sequence.push({
-        san: moveNode.san,
-        playedBy: moveColor === studentColor ? 'student' : 'opponent',
-        correct: true
-      });
-    }
-    this.movesDrilled.set(sequence);
-
-    // Switch view back to active drilling
-    this.viewState.set('active');
-
-    // Start opponent thinking timer if it is opponent's turn, otherwise set interactive
-    setTimeout(() => this.checkNextTurn(), 300);
-  }
-
-  cancelRetry() {
-    this.isRetryMode.set(false);
-    this.boardInteractive.set(false);
-    this.viewState.set('success');
   }
 }

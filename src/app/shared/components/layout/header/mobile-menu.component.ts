@@ -41,9 +41,8 @@ import { Router } from '@angular/router';
                 @for (link of group.links; track link.label) {
                   <a
                     [routerLink]="link.path"
-                    [queryParams]="link.queryParams"
                     routerLinkActive="bg-slate-200 text-blue-600"
-                    [routerLinkActiveOptions]="{ exact: !link.queryParams }"
+                    [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' }"
                     (click)="close.emit()"
                     class="flex items-center justify-between px-3 py-2 rounded-xl"
                   >
@@ -177,10 +176,6 @@ export class MobileMenuComponent {
       title: 'Learn',
       links: [
         { path: '/study', label: 'Study' },
-        { path: '/study', label: 'Opening', queryParams: { category: 'opening_repertoire' } },
-        { path: '/study', label: 'Middlegame', queryParams: { category: 'middlegame' } },
-        { path: '/study', label: 'Endgame', queryParams: { category: 'endgame' } },
-        { path: '/roadmap', label: 'Roadmap' },
       ],
     },
     {

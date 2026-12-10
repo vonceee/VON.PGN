@@ -1,19 +1,18 @@
-import { Component, inject, signal, computed, OnInit, ChangeDetectionStrategy, PLATFORM_ID, ElementRef, ViewChild } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, ChangeDetectionStrategy, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
-import { Router, RouterModule } from '@angular/router';
+import { RouterModule } from '@angular/router';
 import { StudyService } from '../services/study.service';
+import { OpeningDrillProgressService } from './services/opening-drill-progress.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { environment } from '../../../../environments/environment';
 import { Study } from '../models/study.model';
 import { ChessBoardComponent } from '@shared/chess';
 import type { Key } from 'chessground/types';
-import { NgIconComponent, provideIcons } from '@ng-icons/core';
-import { heroBookOpen, heroPlay } from '@ng-icons/heroicons/outline';
+import { provideIcons } from '@ng-icons/core';
+import { heroPlay } from '@ng-icons/heroicons/outline';
 
 import { FloatingCursorContainerDirective, FloatingCursorTriggerDirective } from '@shared/directives';
-import { FloatingCursorComponent, TextInputComponent } from '@shared/ui';
+import { FloatingCursorComponent, SelectComponent, SelectItem, TextInputComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-opening-drill-list',
@@ -23,43 +22,52 @@ import { FloatingCursorComponent, TextInputComponent } from '@shared/ui';
     FormsModule,
     RouterModule,
     ChessBoardComponent,
-    NgIconComponent,
     FloatingCursorContainerDirective,
     FloatingCursorTriggerDirective,
     FloatingCursorComponent,
+    SelectComponent,
     TextInputComponent,
   ],
   templateUrl: './opening_drill-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     provideIcons({
-      heroBookOpen,
       heroPlay
     })
   ]
 })
 export class OpeningDrillListComponent implements OnInit {
-  private http = inject(HttpClient);
-  private router = inject(Router);
   private studyService = inject(StudyService);
+  private drillProgressService = inject(OpeningDrillProgressService);
   private toastService = inject(ToastService);
-  private apiUrl = environment.apiUrl;
   private platformId = inject(PLATFORM_ID);
-
-  isBrowser = isPlatformBrowser(this.platformId);
-  private targetY = 0;
 
   isLoading = signal(false);
 
   // Selection list
   openingRepertoires = signal<Study[]>([]);
   searchQuery = signal('');
+  colorFilter = signal<'all' | 'white' | 'black'>('all');
+  progressMap = this.drillProgressService.progressMap;
+
+  readonly colorOptions: SelectItem<'all' | 'white' | 'black'>[] = [
+    { label: 'All colors', value: 'all' },
+    { label: 'White', value: 'white' },
+    { label: 'Black', value: 'black' },
+  ];
+
+  hasActiveFilters = computed(() =>
+    this.searchQuery().trim().length > 0 || this.colorFilter() !== 'all'
+  );
 
   filteredRepertoires = computed(() => {
     const q = this.searchQuery().toLowerCase().trim();
-    const list = this.openingRepertoires();
-    if (!q) return list;
-    return list.filter(s => s.name.toLowerCase().includes(q));
+    const color = this.colorFilter();
+    return this.openingRepertoires().filter(s => {
+      const matchesQuery = !q || s.name.toLowerCase().includes(q);
+      const matchesColor = color === 'all' || (s.orientation || 'white') === color;
+      return matchesQuery && matchesColor;
+    });
   });
 
   ngOnInit() {
@@ -85,17 +93,40 @@ export class OpeningDrillListComponent implements OnInit {
     });
   }
 
-  selectRepertoire(study: Study) {
-    this.router.navigate(['/study/drills/solve', study.id]);
-  }
-
-  onSearchInput(event: Event) {
-    const value = (event.target as HTMLInputElement).value;
-    this.searchQuery.set(value);
-  }
-
   clearSearch() {
     this.searchQuery.set('');
+  }
+
+  clearFilters() {
+    this.searchQuery.set('');
+    this.colorFilter.set('all');
+  }
+
+  getStudyProgress(study: Study): {
+    status: 'in_progress' | 'completed';
+    currentChapter: number;
+    totalChapters: number;
+    percent: number;
+  } | null {
+    const progress = this.progressMap()[String(study.id)];
+    if (!progress) return null;
+
+    const totalChapters = study.chapters_count || progress.totalChapters || 1;
+    const currentChapter = Math.min(progress.chapterIndex + 1, totalChapters);
+    const percent = progress.status === 'completed'
+      ? 100
+      : Math.round((currentChapter / totalChapters) * 100);
+
+    return {
+      status: progress.status,
+      currentChapter,
+      totalChapters,
+      percent,
+    };
+  }
+
+  getCursorLabel(study: Study): string {
+    return this.getStudyProgress(study)?.status === 'in_progress' ? 'Continue' : 'Practice';
   }
 
   getStudyFinalPosition(study: Study): { fen: string; lastMove: Key[] | null } {

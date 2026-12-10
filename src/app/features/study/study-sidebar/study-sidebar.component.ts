@@ -348,8 +348,10 @@ export class StudySidebarComponent {
     const s = this.study();
     if (!s) return;
 
+    const afterChapterId = this.currentChapter()?.id;
+
     if (payload.type === 'pgn' && payload.pgn) {
-      this.studyService.importPgn(s.id, payload.pgn).subscribe({
+      this.studyService.importPgn(s.id, payload.pgn, afterChapterId).subscribe({
         next: (res) => {
           const firstNewChapter = (res.data?.chapters || res.chapters)?.[0];
           this.studyService.getStudy(s.id, firstNewChapter?.id);
@@ -370,7 +372,7 @@ export class StudySidebarComponent {
           fen = parts.concat(defaults.slice(parts.length - 1)).join(' ');
         }
       }
-      this.studyService.addChapter(s.id, payload.name, fen, payload.orientation).subscribe({
+      this.studyService.addChapter(s.id, payload.name, fen, payload.orientation, undefined, afterChapterId).subscribe({
         next: (res) => {
           const newChapter = res.data ?? res;
           this.studyService.getStudy(s.id, newChapter?.id);

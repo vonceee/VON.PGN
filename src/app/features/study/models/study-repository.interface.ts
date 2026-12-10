@@ -32,7 +32,8 @@ export interface StudyRepository {
     name: string,
     fen?: string,
     orientation?: 'white' | 'black',
-    pgn?: string
+    pgn?: string,
+    afterChapterId?: number
   ): Observable<any>;
 
   updateChapter(
@@ -48,7 +49,7 @@ export interface StudyRepository {
 
   reorderChapters(studyId: number | string, chapterIds: number[]): Observable<any>;
 
-  importPgn(studyId: number | string, pgn: string): Observable<any>;
+  importPgn(studyId: number | string, pgn: string, afterChapterId?: number): Observable<any>;
 
   clearCache?(): void;
 }

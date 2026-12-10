@@ -313,12 +313,31 @@ export class OfflineStudyService implements StudyRepository {
     );
   }
 
+  private insertChaptersAtAnchor(
+    existing: StudyChapter[],
+    incoming: StudyChapter[],
+    afterChapterId?: number
+  ): { merged: StudyChapter[]; insertIndex: number } {
+    const anchorIndex =
+      afterChapterId !== undefined && afterChapterId !== null
+        ? existing.findIndex((c) => String(c.id) === String(afterChapterId))
+        : -1;
+    const insertIndex = anchorIndex !== -1 ? anchorIndex + 1 : existing.length;
+    const merged = [
+      ...existing.slice(0, insertIndex),
+      ...incoming,
+      ...existing.slice(insertIndex),
+    ].map((chap, idx) => ({ ...chap, order: idx }));
+    return { merged, insertIndex };
+  }
+
   addChapter(
     studyId: string | number,
     name: string,
     fen?: string,
     orientation?: 'white' | 'black',
-    pgn?: string
+    pgn?: string,
+    afterChapterId?: number
   ): Observable<{ data: StudyChapter }> {
     return from(
       this.getDb().then((db) => {
@@ -359,29 +378,35 @@ export class OfflineStudyService implements StudyRepository {
               }
             }
 
+            const anchorIndex =
+              afterChapterId !== undefined && afterChapterId !== null
+                ? chapters.findIndex((c) => String(c.id) === String(afterChapterId))
+                : -1;
+            const insertIndex = anchorIndex !== -1 ? anchorIndex + 1 : chapters.length;
+
             const newChapter: StudyChapter = {
               id: Date.now(),
               study_id: study.id,
-              name: name || `Chapter ${chapters.length + 1}`,
+              name: name.trim() || `Chapter ${insertIndex + 1}`,
               initial_fen: initialFen,
               current_fen: initialFen,
               orientation: finalOrientation,
               moves,
               move_tree: moveTree,
               shapes: [],
-              order: chapters.length,
+              order: insertIndex,
               pgn_tags: pgnTags,
               created_at: now,
               updated_at: now,
             };
 
-            chapters.push(newChapter);
-            study.chapters = chapters;
-            study.chapters_count = chapters.length;
+            const { merged } = this.insertChaptersAtAnchor(chapters, [newChapter], afterChapterId);
+            study.chapters = merged;
+            study.chapters_count = merged.length;
             study.updated_at = now;
 
             const putReq = store.put(study);
-            putReq.onsuccess = () => resolve({ data: newChapter });
+            putReq.onsuccess = () => resolve({ data: merged[insertIndex] });
             putReq.onerror = () => reject(putReq.error);
           };
           getReq.onerror = () => reject(getReq.error);
@@ -390,7 +415,11 @@ export class OfflineStudyService implements StudyRepository {
     );
   }
 
-  importPgn(studyId: string | number, pgn: string): Observable<{ success: boolean; data: { chapters: StudyChapter[] } }> {
+  importPgn(
+    studyId: string | number,
+    pgn: string,
+    afterChapterId?: number
+  ): Observable<{ success: boolean; data: { chapters: StudyChapter[] } }> {
     return from(
       this.getDb().then((db) => {
         return new Promise<{ success: boolean; data: { chapters: StudyChapter[] } }>((resolve, reject) => {
@@ -408,6 +437,11 @@ export class OfflineStudyService implements StudyRepository {
 
             const now = new Date().toISOString();
             const existingChapters = study.chapters || [];
+            const anchorIndex =
+              afterChapterId !== undefined && afterChapterId !== null
+                ? existingChapters.findIndex((c) => String(c.id) === String(afterChapterId))
+                : -1;
+            const insertIndex = anchorIndex !== -1 ? anchorIndex + 1 : existingChapters.length;
             const parsedGames = parsePgnGames(pgn);
             const newChapters: StudyChapter[] = [];
 
@@ -416,22 +450,23 @@ export class OfflineStudyService implements StudyRepository {
               newChapters.push({
                 id: chapId,
                 study_id: study.id,
-                name: game.name || `Game ${existingChapters.length + idx + 1}`,
+                name: game.name || `Chapter ${insertIndex + idx + 1}`,
                 initial_fen: game.initialFen,
                 current_fen: game.initialFen,
                 orientation: game.orientation,
                 moves: game.nodes && game.nodes.length > 0 ? (game.nodes as any) : (game.rawPgn ? { pgn: game.rawPgn } : game.moves),
                 move_tree: game.nodes,
                 shapes: [],
-                order: existingChapters.length + idx,
+                order: insertIndex + idx,
                 pgn_tags: game.headers,
                 created_at: now,
                 updated_at: now,
               });
             });
 
-            study.chapters = [...existingChapters, ...newChapters];
-            study.chapters_count = study.chapters.length;
+            const { merged } = this.insertChaptersAtAnchor(existingChapters, newChapters, afterChapterId);
+            study.chapters = merged;
+            study.chapters_count = merged.length;
             study.updated_at = now;
 
             const putReq = store.put(study);

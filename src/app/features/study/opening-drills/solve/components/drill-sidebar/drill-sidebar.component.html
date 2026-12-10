@@ -1,34 +1,34 @@
 <div class="bg-white border-2 border-slate-200 rounded-4xl p-4 flex flex-col gap-3 lg:my-auto relative">
-  <!-- Header block with Repertoire Name and Status -->
-  <div class="transition-all duration-300 rounded-xl border border-transparent p-2 relative">
-    <div>
+  <!-- Header block with Repertoire Name and Starting Chapter Selector -->
+  <div class="transition-all duration-300 rounded-xl border border-transparent p-2 relative min-w-0">
+    <div class="min-w-0">
       @if (selectedStudy(); as study) {
-      <a [routerLink]="['/study', study.id]" class="hover:underline inline-block">
-        <h2 class="text-2xl font-medium">{{ study.name }}</h2>
+      <a [routerLink]="['/study', study.id]" class="hover:underline block min-w-0">
+        <h2 class="text-2xl font-medium truncate" [title]="study.name">{{ study.name }}</h2>
       </a>
       } @else {
-      <h2 class="text-2xl font-medium">{{ selectedStudy()?.name }}</h2>
+      <h2 class="text-2xl font-medium truncate">{{ selectedStudy()?.name }}</h2>
       }
-      <div class="flex items-center gap-2 mt-1">
-        <span class="text-sm/6 font-medium text-gray-500">{{ currentChapter()?.name }}</span>
+      @if (chapterOptions().length > 0) {
+      <div class="mt-3">
+        <app-select
+          label="Start from chapter"
+          [items]="chapterOptions()"
+          [value]="currentChapterIndex()"
+          [disabled]="chapterOptions().length <= 1"
+          (itemSelected)="onChapterSelected($event)"
+        />
       </div>
+      }
     </div>
   </div>
 
-  <!-- Digital Readout Timer / Metrics -->
+  <!-- Variations Readout -->
   <div class="bg-slate-200 rounded-xl p-4 flex items-center justify-between relative">
-    <div>
-      <span class="text-xs text-gray-500 block">Accuracy</span>
-      <span class="text-2xl font-medium">
-        {{ accuracy() }}%
-      </span>
-    </div>
-    <div class="text-right">
-      <span class="text-xs text-gray-500 block">Variations</span>
-      <span class="text-2xl font-medium">
-        {{ currentPathIndex() + 1 }} <span class="text-gray-500 text-sm/6">/ {{ totalPaths() }}</span>
-      </span>
-    </div>
+    <span class="text-xs text-gray-500">Variations</span>
+    <span class="text-2xl font-medium">
+      {{ currentPathIndex() + 1 }} <span class="text-gray-500 text-sm/6">/ {{ totalPaths() }}</span>
+    </span>
   </div>
 
   <!-- Chapter Progression bar -->
@@ -44,18 +44,14 @@
 
   <!-- Mistake Warning and Chapter Review Link -->
   @if (lastMistake(); as mistake) {
-  <div class="flex flex-col gap-3 p-2">
-    <div class="flex gap-2.5 items-start">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="red"
-        class="size-12">
-        <path stroke-linecap="round" stroke-linejoin="round"
-          d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-      </svg>
-    </div>
-    <div class="pt-2.5 items-center justify-between">
-      <span>Review line - </span>
+  <div class="px-2 py-1 flex flex-col gap-1 min-w-0">
+    <span class="text-xs font-medium text-rose-600">
+      Incorrect move ({{ mistake.played }}). Try again.
+    </span>
+    <div class="flex items-center gap-1 text-xs text-gray-500 min-w-0">
+      <span class="shrink-0">Review line -</span>
       <a [routerLink]="['/study', mistake.studyId]" [queryParams]="{ chapter: mistake.chapterId }" target="_blank"
-        class="underline">
+        class="underline hover:text-slate-800 truncate min-w-0" [title]="mistake.chapterName">
         {{ mistake.chapterName }}
       </a>
     </div>
@@ -63,18 +59,23 @@
   }
 
   <!-- Action Buttons -->
-  <div class="flex flex-col transition-all duration-300 p-2 rounded-xl border border-transparent relative">
-    @if (isRetryMode()) {
+  <div class="flex items-center justify-center gap-3 transition-all duration-300 p-2 rounded-xl border border-transparent relative">
     <button
-      class="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-full border border-slate-300 hover:bg-slate-100 text-slate-800 text-[16px] leading-5 font-medium cursor-pointer transition-colors"
-      (click)="cancelRetry.emit()">
-      Back to Summary
-    </button>
-    } @else {
-    <button
-      class="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-slate-900 text-white text-[16px] leading-5 font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+      type="button"
+      title="Pause drill"
+      aria-label="Pause drill"
+      class="size-11 flex items-center justify-center rounded-full bg-slate-900 hover:bg-slate-800 text-white cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       (click)="pause.emit()">
-      Pause drill
+      <ng-icon name="heroPause" size="1.25rem"></ng-icon>
+    </button>
+    @if (canRestart()) {
+    <button
+      type="button"
+      title="Restart from Chapter 1"
+      aria-label="Restart from Chapter 1"
+      class="size-11 flex items-center justify-center rounded-full border border-slate-300 hover:bg-slate-100 text-slate-800 cursor-pointer transition-colors"
+      (click)="restart.emit()">
+      <ng-icon name="heroArrowPath" size="1.25rem"></ng-icon>
     </button>
     }
   </div>

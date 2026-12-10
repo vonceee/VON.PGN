@@ -24,7 +24,7 @@ export class AddChapterDialogComponent {
   dialogRef = inject(DialogRef<AddChapterDialogResult>);
   data = inject<AddChapterDialogData>(DIALOG_DATA, { optional: true });
 
-  name = signal(`Chapter ${this.data?.nextChapterIndex ?? 1}`);
+  name = signal('');
   pgn = signal('');
   isReadingFile = signal(false);
   fileName = signal('');
@@ -43,7 +43,7 @@ export class AddChapterDialogComponent {
       this.pgn.set(content);
       this.isReadingFile.set(false);
 
-      if (!this.name().trim() || this.name().startsWith('Chapter ')) {
+      if (!this.name().trim()) {
         const cleanName = file.name.replace(/\.pgn$/i, '').replace(/[-_]/g, ' ');
         this.name.set(cleanName);
       }
@@ -57,7 +57,6 @@ export class AddChapterDialogComponent {
 
   onSubmit() {
     const enteredName = this.name().trim();
-    if (!enteredName && !this.pgn().trim()) return;
 
     this.dialogRef.close({
       name: enteredName || `Chapter ${this.data?.nextChapterIndex ?? 1}`,

@@ -6,44 +6,13 @@
 
   <!-- Desktop Navigation -->
   <div class="hidden lg:flex ml-8 gap-2 mt-1 mr-auto">
-    <!-- Learn Dropdown -->
-    <div class="group relative" routerLinkActive #learnActive="routerLinkActive"
-      [routerLinkActiveOptions]="{ exact: true }">
-      <a [class.bg-slate-200]="learnActive.isActive"
-        class="relative flex items-center gap-1.5 cursor-pointer text-sm/6 lg:text-base font-medium px-3 py-1.5 rounded-full hover:bg-slate-200 transition-colors after:content-[''] after:absolute after:-bottom-3 after:inset-x-0 after:h-3 after:z-10">
-        <span>Learn</span>
-        <ng-icon name="heroChevronDown"
-          class="w-3.5 h-3.5 text-gray-500/70 group-hover:rotate-180 transition-transform duration-200"></ng-icon>
-      </a>
-      <div
-        class="absolute top-full left-0 min-w-48 bg-white text-slate-800 border border-slate-200 rounded-none py-1 mt-2 pointer-events-none opacity-0 invisible group-hover:pointer-events-auto group-hover:opacity-100 group-hover:visible z-50 flex flex-col shadow-lg">
-        <a routerLink="/study" routerLinkActive="bg-blue-50/60 text-blue-600 font-semibold"
-          [routerLinkActiveOptions]="{ exact: true }"
-          class="px-4 py-2 hover:bg-slate-100 text-slate-700 hover:text-slate-900 flex items-center group/item transition-colors">
-          <span class="text-sm font-medium">Study</span>
-        </a>
-        <a routerLink="/study" [queryParams]="{ category: 'opening_repertoire' }"
-          routerLinkActive="bg-blue-50/60 text-blue-600 font-semibold" [routerLinkActiveOptions]="{ exact: true }"
-          class="px-4 py-2 hover:bg-slate-100 text-slate-700 hover:text-slate-900 flex items-center group/item transition-colors">
-          <span class="text-sm font-medium">Opening</span>
-        </a>
-        <a routerLink="/study" [queryParams]="{ category: 'middlegame' }"
-          routerLinkActive="bg-blue-50/60 text-blue-600 font-semibold" [routerLinkActiveOptions]="{ exact: true }"
-          class="px-4 py-2 hover:bg-slate-100 text-slate-700 hover:text-slate-900 flex items-center group/item transition-colors">
-          <span class="text-sm font-medium">Middlegame</span>
-        </a>
-        <a routerLink="/study" [queryParams]="{ category: 'endgame' }"
-          routerLinkActive="bg-blue-50/60 text-blue-600 font-semibold" [routerLinkActiveOptions]="{ exact: true }"
-          class="px-4 py-2 hover:bg-slate-100 text-slate-700 hover:text-slate-900 flex items-center group/item transition-colors">
-          <span class="text-sm font-medium">Endgame</span>
-        </a>
-        <a routerLink="/roadmap" routerLinkActive="bg-blue-50/60 text-blue-600 font-semibold"
-          [routerLinkActiveOptions]="{ exact: true }"
-          class="px-4 py-2 hover:bg-slate-100 text-slate-700 hover:text-slate-900 flex items-center group/item transition-colors">
-          <span class="text-sm font-medium">Roadmap</span>
-        </a>
-      </div>
-    </div>
+    <!-- Learn Direct Link -->
+    <a routerLink="/study" routerLinkActive #learnActive="routerLinkActive"
+      [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' }"
+      [class.bg-slate-200]="learnActive.isActive"
+      class="relative flex items-center gap-1.5 cursor-pointer text-sm/6 lg:text-base font-medium px-3 py-1.5 rounded-full hover:bg-slate-200 transition-colors">
+      <span>Learn</span>
+    </a>
 
     <!-- Practice Dropdown -->
     <div class="group relative" routerLinkActive #practiceActive="routerLinkActive"
