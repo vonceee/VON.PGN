@@ -31,11 +31,11 @@ export class MainLayoutComponent {
 
   public isStudyWorkspace = computed(() => {
     const url = this.currentUrl();
-    return url.startsWith('/study/') && url !== '/study';
+    return url.startsWith('/study/') && url !== '/study' && url !== '/study/drills';
   });
 
   constructor() {
-    this.currentUrl.set(this.router.url);
+    this.currentUrl.set(this.router.url.split('?')[0].split('#')[0]);
     this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
       .subscribe((event) => {

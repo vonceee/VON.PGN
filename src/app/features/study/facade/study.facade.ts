@@ -50,7 +50,12 @@ export class StudyFacade {
   isActionInProgress = this.nav.isActionInProgress;
   activeTab = this.nav.activeTab;
   activeSection = this.nav.activeSection;
+  annotateFocusTrigger = this.nav.annotateFocusTrigger;
   splitSection = this.nav.splitSection;
+  newChapterFen = this.nav.newChapterFen;
+  newChapterOrientation = this.nav.newChapterOrientation;
+  newChapterActiveTab = this.nav.newChapterActiveTab;
+  isBoardEditorActive = this.nav.isBoardEditorActive;
 
   tags = this.nav.tags;
   result = this.nav.result;
@@ -71,7 +76,6 @@ export class StudyFacade {
   mergedShapes = this.nav.mergedShapes;
   initialPly = this.nav.initialPly;
   lastMoveSquares = this.nav.lastMoveSquares;
-  activeGlyphs = this.nav.activeGlyphs;
   isOwner = this.nav.isOwner;
   isLecture = this.nav.isLecture;
   canEdit = this.nav.canEdit;
@@ -184,8 +188,8 @@ export class StudyFacade {
     this.nav.onAnnotateMove(node);
   }
 
-  saveAnnotation(node: MoveNode, comment: string, glyphs: number[]) {
-    this.nav.saveAnnotation(node, comment, glyphs);
+  saveAnnotation(node: MoveNode, comment: string) {
+    this.nav.saveAnnotation(node, comment);
   }
 
   saveStartComment(comment: string) {
@@ -217,10 +221,6 @@ export class StudyFacade {
         this.onSaveMetadata(result);
       }
     });
-  }
-
-  quickAnnotate(node: MoveNode, glyphId: number) {
-    this.nav.quickAnnotate(node, glyphId);
   }
 
   loadStudy(studyId: number | string, chapterId?: number) {

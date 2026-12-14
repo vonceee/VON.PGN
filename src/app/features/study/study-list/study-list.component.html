@@ -47,12 +47,6 @@
             }
           </app-text-input>
 
-          <!-- Categories Filter Dropdown (Hidden on Mobile Viewport & Offline Mode) -->
-          @if (!isOfflineMode) {
-          <app-select label="" [items]="categoryOptions" [(value)]="categoryFilter"
-            class="hidden md:block w-52 shrink-0" />
-          }
-
           <!-- Hidden file input for PGN import in offline mode -->
           @if (isOfflineMode) {
           <input #pgnFileInput type="file" (change)="onPgnFileSelected($event)"
@@ -132,8 +126,8 @@
         <!-- Desktop / Online Studies Grid -->
         <div class="flex flex-col gap-2 md:grid md:grid-cols-2 md:gap-6">
           @for (study of studies(); track study.id) {
-          <div [appFloatingCursorTrigger]="getCategoryLabel(study.category)"
-            [cursorIcon]="getCategoryIcon(study.category)" [routerLink]="'/study/' + study.id"
+          <div [appFloatingCursorTrigger]="'Study'"
+            [cursorIcon]="'heroBookOpen'" [routerLink]="'/study/' + study.id"
             class="bg-slate-900 text-white border rounded-md flex flex-col md:flex-row-reverse overflow-hidden hover:border-white/30 transition-all duration-200 cursor-pointer md:cursor-none group">
             <!-- Chess Board Preview Container (Desktop Only) -->
             <div
@@ -154,13 +148,6 @@
             <!-- Content -->
             <div class="flex-1 p-3.5 md:p-5 flex flex-col justify-between min-w-0">
               <div>
-                <!-- Category Badge Row -->
-                <div class="flex items-center gap-2 mb-2 md:mb-3.5">
-                  <span class="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200">
-                    {{ getCategoryLabel(study.category) }}
-                  </span>
-                </div>
-
                 <!-- Title -->
                 <h2 class="text-base md:text-xl font-semibold text-white" [title]="study.name">
                   {{ study.name }}

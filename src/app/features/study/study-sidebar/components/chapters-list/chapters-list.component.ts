@@ -44,14 +44,16 @@ export class ChaptersListComponent {
   chapterEditClicked = output<{ event: MouseEvent; chapter: StudyChapter }>();
   chaptersReordered = output<StudyChapter[]>();
   chaptersDeleteRequested = output<number[]>();
+  chaptersExportRequested = output<number[]>();
   addChapterClicked = output<void>();
-  exportClicked = output<void>();
   membersClicked = output<void>();
   settingsClicked = output<void>();
 
-  // Multi-select deletion state
-  isSelectionMode = signal(false);
+  // Multi-select deletion / export state
+  selectionMode = signal<'delete' | 'export' | null>(null);
+  isSelectionMode = computed(() => this.selectionMode() !== null);
   selectedChapterIds = signal<Set<number>>(new Set());
+  private lastAnchorChapterId: number | null = null;
 
   // Pagination Constants & State
   readonly PAGE_SIZE = 64;
@@ -67,6 +69,7 @@ export class ChaptersListComponent {
   selectedCount = computed(() => this.selectedChapterIds().size);
   allChaptersSelected = computed(() => this.totalChapters() > 0 && this.selectedCount() >= this.totalChapters());
   canBulkDelete = computed(() => this.selectedCount() > 0 && !this.allChaptersSelected() && !this.isDeletingChapters());
+  canBulkExport = computed(() => this.selectedCount() > 0 && this.isExportAllowed());
 
   pageOffset = computed(() => (this.currentPage() - 1) * this.PAGE_SIZE);
 
@@ -102,10 +105,12 @@ export class ChaptersListComponent {
       const chapters = this.allChapters();
       const validIds = new Set(chapters.map(c => Number(c.id)));
 
-      if (!this.canEdit() || this.isOfflineMode || chapters.length <= 1) {
-        if (this.isSelectionMode()) {
-          this.isSelectionMode.set(false);
-        }
+      const mode = this.selectionMode();
+      if (
+        (mode === 'delete' && (!this.canEdit() || this.isOfflineMode || chapters.length <= 1)) ||
+        (mode === 'export' && (!this.isExportAllowed() || chapters.length === 0))
+      ) {
+        this.selectionMode.set(null);
         if (this.selectedChapterIds().size > 0) {
           this.selectedChapterIds.set(new Set());
         }
@@ -134,38 +139,93 @@ export class ChaptersListComponent {
     this.chapterSelected.emit(chap);
   }
 
-  onRowClick(chap: StudyChapter) {
+  onRowClick(event: MouseEvent | KeyboardEvent, chap: StudyChapter) {
     if (this.isSelectionMode()) {
-      this.toggleChapterSelection(chap.id);
+      this.handleSelectionClick(event, chap);
       return;
     }
     this.selectChapter(chap);
+  }
+
+  onCheckboxClick(event: MouseEvent, chap: StudyChapter) {
+    event.stopPropagation();
+    if (this.isSelectionMode()) {
+      this.handleSelectionClick(event, chap);
+    }
   }
 
   onRowKeydown(event: KeyboardEvent, chap: StudyChapter) {
     if (event.key === ' ') {
       event.preventDefault();
     }
-    this.onRowClick(chap);
+    this.onRowClick(event, chap);
   }
 
-  toggleSelectionMode() {
-    if (!this.canEdit() || this.isOfflineMode || this.totalChapters() <= 1) return;
-    if (this.isSelectionMode()) {
+  toggleSelectionMode(mode: 'delete' | 'export' = 'delete') {
+    if (mode === 'delete' && (!this.canEdit() || this.isOfflineMode || this.totalChapters() <= 1)) return;
+    if (mode === 'export' && (!this.isExportAllowed() || this.totalChapters() === 0)) return;
+
+    if (this.selectionMode() === mode) {
       this.exitSelectionMode();
     } else {
       this.selectedChapterIds.set(new Set());
-      this.isSelectionMode.set(true);
+      this.lastAnchorChapterId = null;
+      this.selectionMode.set(mode);
     }
   }
 
   exitSelectionMode() {
-    this.isSelectionMode.set(false);
+    this.selectionMode.set(null);
     this.selectedChapterIds.set(new Set());
+    this.lastAnchorChapterId = null;
   }
 
   isChapterSelected(chapterId: number): boolean {
     return this.selectedChapterIds().has(chapterId);
+  }
+
+  /**
+   * Handles additive toggle (plain or Ctrl/Cmd+Click) and range selection (Shift+Click) in selection mode.
+   */
+  private handleSelectionClick(event: MouseEvent | KeyboardEvent, chap: StudyChapter) {
+    if (event.shiftKey) {
+      this.selectRangeTo(chap.id);
+      return;
+    }
+
+    // Plain click or Ctrl/Cmd+Click toggles the chapter and updates the Shift+Click anchor.
+    this.toggleChapterSelection(chap.id);
+    this.lastAnchorChapterId = chap.id;
+  }
+
+  private selectRangeTo(targetChapterId: number) {
+    const chapters = this.allChapters();
+    const targetIdx = chapters.findIndex(c => c.id === targetChapterId);
+    if (targetIdx === -1) return;
+
+    const anchorIdx = this.lastAnchorChapterId !== null
+      ? chapters.findIndex(c => c.id === this.lastAnchorChapterId)
+      : -1;
+
+    if (anchorIdx === -1) {
+      this.selectedChapterIds.update(set => {
+        const next = new Set(set);
+        next.add(targetChapterId);
+        return next;
+      });
+      this.lastAnchorChapterId = targetChapterId;
+      return;
+    }
+
+    const start = Math.min(anchorIdx, targetIdx);
+    const end = Math.max(anchorIdx, targetIdx);
+    this.selectedChapterIds.update(set => {
+      const next = new Set(set);
+      for (let i = start; i <= end; i++) {
+        next.add(chapters[i].id);
+      }
+      return next;
+    });
   }
 
   toggleChapterSelection(chapterId: number) {
@@ -182,11 +242,28 @@ export class ChaptersListComponent {
 
   clearSelection() {
     this.selectedChapterIds.set(new Set());
+    this.lastAnchorChapterId = null;
+  }
+
+  toggleSelectAll() {
+    if (this.allChaptersSelected()) {
+      this.clearSelection();
+    } else {
+      this.selectedChapterIds.set(new Set(this.allChapters().map(c => c.id)));
+      this.lastAnchorChapterId = null;
+    }
   }
 
   requestBulkDelete() {
     if (!this.canBulkDelete()) return;
     this.chaptersDeleteRequested.emit(Array.from(this.selectedChapterIds()));
+  }
+
+  requestBulkExport() {
+    if (!this.canBulkExport()) return;
+    const ids = Array.from(this.selectedChapterIds());
+    this.exitSelectionMode();
+    this.chaptersExportRequested.emit(ids);
   }
 
   onEditChapter(event: MouseEvent, chap: StudyChapter) {

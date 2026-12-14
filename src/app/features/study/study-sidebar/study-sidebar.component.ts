@@ -1,4 +1,4 @@
-import { Component, inject, DestroyRef, signal, computed, input, viewChildren } from '@angular/core';
+import { Component, inject, DestroyRef, signal, input, viewChildren } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Dialog, DialogModule } from '@angular/cdk/dialog';
@@ -66,15 +66,13 @@ export class StudySidebarComponent {
   isDeletingChapters = signal(false);
   chaptersLists = viewChildren(ChaptersListComponent);
 
-  // Expose signals for Board Sync in StudyComponent template
-  newChapterFen = signal('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
-  newChapterOrientation = signal<'white' | 'black'>('white');
-  newChapterActiveTab = signal<ChapterTab>('empty');
+  // Expose facade signals for Add Chapter & Board Editor Sync
+  newChapterFen = this.facade.newChapterFen;
+  newChapterOrientation = this.facade.newChapterOrientation;
+  newChapterActiveTab = this.facade.newChapterActiveTab;
 
   // Board Editor shared state (for Add Chapter editor mode)
-  isBoardEditorActive = computed(() => 
-    this.activeSection() === 'add-chapter' && this.newChapterActiveTab() === 'editor'
-  );
+  isBoardEditorActive = this.facade.isBoardEditorActive;
 
   getEditorFen(): string {
     return this.newChapterFen() || '';
@@ -258,6 +256,20 @@ export class StudySidebarComponent {
           });
         }
       });
+  }
+
+  onBulkExportChapters(chapterIds: number[]) {
+    if (!this.isExportAllowed() || chapterIds.length === 0) return;
+
+    const s = this.study();
+    if (!s) return;
+
+    const total = s.chapters?.length || 0;
+    if (total > 0 && chapterIds.length >= total) {
+      this.studyService.exportPgn(s.id);
+    } else {
+      this.studyService.exportPgn(s.id, chapterIds);
+    }
   }
 
   onBulkDeleteChapters(chapterIds: number[]) {

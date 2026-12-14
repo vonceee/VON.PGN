@@ -26,7 +26,6 @@ export class CreateStudyDialogComponent {
 
   name = signal('');
   visibility = signal<'public' | 'private' | 'unlisted'>((environment as any).offlineMode ? 'private' : 'public');
-  category = signal<'general' | 'opening_repertoire' | 'middlegame' | 'endgame' | 'lecture'>('general');
   orientation = signal<'white' | 'black'>('white');
 
   pgn = signal('');
@@ -37,14 +36,6 @@ export class CreateStudyDialogComponent {
     { label: 'Public (Everyone can see)', value: 'public' },
     { label: 'Unlisted (Hidden from search)', value: 'unlisted' },
     { label: 'Private (Only me)', value: 'private' },
-  ];
-
-  readonly categoryOptions: SelectItem<'general' | 'opening_repertoire' | 'middlegame' | 'endgame' | 'lecture'>[] = [
-    { label: 'General study', value: 'general' },
-    { label: 'Opening repertoire', value: 'opening_repertoire' },
-    { label: 'Middlegame', value: 'middlegame' },
-    { label: 'Endgame', value: 'endgame' },
-    { label: 'Lecture', value: 'lecture' },
   ];
 
   readonly orientationOptions: SelectItem<'white' | 'black'>[] = [
@@ -88,8 +79,8 @@ export class CreateStudyDialogComponent {
       name: enteredName || 'Imported Study',
       pgn: enteredPgn || undefined,
       visibility: this.visibility(),
-      category: this.category(),
-      orientation: this.category() === 'opening_repertoire' ? this.orientation() : 'white',
+      category: 'opening_repertoire',
+      orientation: this.orientation(),
     });
   }
 }

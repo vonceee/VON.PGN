@@ -2,9 +2,7 @@ import {
   Component,
   ChangeDetectionStrategy,
   inject,
-  output,
 } from '@angular/core';
-import { RouterModule } from '@angular/router';
 import { PresenceService } from '../../../../core/services/presence.service';
 import { ChessWebGLSceneComponent } from '../chess-webgl-scene/chess-webgl-scene.component';
 
@@ -12,7 +10,6 @@ import { ChessWebGLSceneComponent } from '../chess-webgl-scene/chess-webgl-scene
   selector: 'app-hero-section',
   standalone: true,
   imports: [
-    RouterModule,
     ChessWebGLSceneComponent,
   ],
   template: `
@@ -48,24 +45,11 @@ import { ChessWebGLSceneComponent } from '../chess-webgl-scene/chess-webgl-scene
           <app-chess-webgl-scene class="w-full h-full block"></app-chess-webgl-scene>
         </div>
       </div>
-
-      <div
-        class="relative w-full py-3 sm:py-3.5 mt-8 sm:mt-10 before:absolute before:top-0 before:h-px before:w-[200vw] before:bg-slate-200/90 before:left-[-100vw] before:pointer-events-none after:absolute after:bottom-0 after:h-px after:w-[200vw] after:bg-slate-200/90 after:left-[-100vw] after:pointer-events-none">
-        <div class="flex flex-wrap items-center gap-3 px-2 sm:px-4 md:px-6 justify-start">
-          <button type="button" (click)="exploreTools.emit()"
-            class="inline-flex items-center justify-center px-4.5 py-2 rounded-full bg-slate-950 text-white font-medium text-sm/6 hover:bg-slate-800 active:scale-95 transition-all cursor-pointer shadow-xs">
-            <span>Get started</span>
-          </button>
-        </div>
-      </div>
     </section>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HeroSectionComponent {
   public readonly presenceService = inject(PresenceService);
-
-  public readonly exploreTools = output<void>();
-  public readonly exploreGallery = output<void>();
 }
 

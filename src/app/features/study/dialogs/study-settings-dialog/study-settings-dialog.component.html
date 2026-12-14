@@ -26,14 +26,9 @@
       class="w-full" />
     }
 
-    <!-- Category Selection -->
-    <app-select label="Category" [items]="categoryOptions" [(value)]="settingsCategory" class="w-full" />
-
     <!-- Repertoire Side Selection -->
-    @if (settingsCategory() === 'opening_repertoire') {
     <app-select label="Repertoire side" [items]="repertoireOrientationOptions" [(value)]="settingsOrientation"
       class="w-full" />
-    }
 
     @if (!isMobileApp) {
     <!-- Study Preview Board -->

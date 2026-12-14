@@ -50,7 +50,7 @@ import { ConfirmDeleteModalComponent } from '@shared/feedback';
 import { StudySidebarComponent } from './study-sidebar/study-sidebar.component';
 import { ChaptersListComponent } from './study-sidebar/components/chapters-list/chapters-list.component';
 import { BottomSheetDirective } from '@shared/directives';
-import { StudyChapter, MoveNode, GLYPH_MAPPING } from './models/study.model';
+import { StudyChapter, MoveNode } from './models/study.model';
 import { JoinClassDialogComponent } from './dialogs/join-class-dialog/join-class-dialog.component';
 import { LeaveClassDialogComponent } from './dialogs/leave-class-dialog/leave-class-dialog.component';
 import { StartClassDialogComponent } from './dialogs/start-class-dialog/start-class-dialog.component';
@@ -205,12 +205,6 @@ export class StudyComponent implements OnInit, OnDestroy {
     const moveNum = Math.ceil(node.ply / 2);
     const isBlack = node.ply % 2 === 0;
     return `${moveNum}${isBlack ? '...' : '.'} ${node.san}`;
-  }
-
-  getGlyphInfo(glyphs?: number[]): { symbol: string; name: string } | null {
-    if (!glyphs || glyphs.length === 0) return null;
-    const gId = Number(glyphs[0]);
-    return GLYPH_MAPPING[gId] || null;
   }
 
   onChapterSelectedFromSheet(chapter: StudyChapter) {
@@ -405,7 +399,6 @@ export class StudyComponent implements OnInit, OnDestroy {
         canEdit: () => this.facade.canEdit(),
         getCurrentNode: () => this.facade.currentNode(),
         annotateMove: (node) => this.facade.onAnnotateMove(node),
-        quickAnnotate: (node, glyphId) => this.facade.quickAnnotate(node, glyphId),
       });
     }
   }
@@ -466,7 +459,7 @@ export class StudyComponent implements OnInit, OnDestroy {
   isDraggingImageOver = signal(false);
 
   onBoardDragOver(event: DragEvent) {
-    if (!this.sidebar?.isBoardEditorActive()) return;
+    if (!this.facade.isBoardEditorActive()) return;
     const items = Array.from(event.dataTransfer?.items || []);
     if (items.some(item => item.type.startsWith('image/'))) {
       event.preventDefault();
@@ -480,7 +473,7 @@ export class StudyComponent implements OnInit, OnDestroy {
 
   onBoardDrop(event: DragEvent) {
     this.isDraggingImageOver.set(false);
-    if (!this.sidebar?.isBoardEditorActive()) return;
+    if (!this.facade.isBoardEditorActive()) return;
     const file = Array.from(event.dataTransfer?.files || []).find(f => f.type.startsWith('image/'));
     if (file) {
       event.preventDefault();
@@ -490,7 +483,7 @@ export class StudyComponent implements OnInit, OnDestroy {
 
   @HostListener('window:paste', ['$event'])
   onPaste(event: ClipboardEvent) {
-    if (!this.sidebar?.isBoardEditorActive()) return;
+    if (!this.facade.isBoardEditorActive()) return;
     const file = Array.from(event.clipboardData?.files || []).find(f => f.type.startsWith('image/'));
     if (file) {
       event.preventDefault();

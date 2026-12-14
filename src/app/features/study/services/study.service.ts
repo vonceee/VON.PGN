@@ -354,7 +354,7 @@ export class StudyService {
     this.repository.clearCache?.();
   }
 
-  createStudy(name: string, description: string = '', visibility: string = 'public', category: string = 'general', orientation: string = 'white', pgn?: string): Observable<any> {
+  createStudy(name: string, description: string = '', visibility: string = 'public', category: string = 'opening_repertoire', orientation: string = 'white', pgn?: string): Observable<any> {
     return this.repository.createStudy(name, description, visibility, category, orientation, pgn);
   }
 

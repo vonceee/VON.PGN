@@ -10,7 +10,6 @@ export interface StudyShortcutsHandlers {
   canEdit: () => boolean;
   getCurrentNode: () => any;
   annotateMove: (node: any) => void;
-  quickAnnotate: (node: any, glyphId: number) => void;
 }
 
 /**
@@ -107,51 +106,15 @@ export class StudyShortcutsService {
     const node = this.handlers.getCurrentNode();
     if (!node) return;
 
-    // Handle Dialog opening (A or Enter)
-    if (keyLower === 'a' || (key === 'Enter' && !event.shiftKey && !event.ctrlKey)) {
+    // Handle Annotation opening (A, Ctrl+A, or Enter)
+    if (
+      (keyLower === 'a' && !event.altKey && !event.shiftKey) ||
+      (key === 'Enter' && !event.shiftKey && !event.ctrlKey && !event.altKey)
+    ) {
       if (event.repeat) return;
       event.preventDefault();
       this.handlers.annotateMove(node);
       return;
-    }
-
-    // Handle Quick Evaluations
-    let glyphId: number | null = null;
-
-    // Plain keys 1-8 for Move Evaluations
-    if (!event.shiftKey && !event.ctrlKey && !event.altKey) {
-      const moveEvals: Record<string, number> = {
-        '1': 1,  // !
-        '2': 2,  // ?
-        '3': 3,  // !!
-        '4': 4,  // ??
-        '5': 5,  // !?
-        '6': 6,  // ?!
-        '7': 7,  // □
-        '8': 22  // ⊙
-      };
-      if (moveEvals[key]) glyphId = moveEvals[key];
-      else if (key === '0') glyphId = 0; // Clear all
-    }
-    // Shift + 1-6 for Positional Evaluations
-    else if (event.shiftKey && !event.ctrlKey && !event.altKey) {
-      const posEvals: Record<string, number> = {
-        '1': 10, // =
-        '2': 16, // ±
-        '3': 17, // ∓
-        '4': 18, // +-
-        '5': 19, // -+
-        '6': 13  // ∞
-      };
-      if (posEvals[key]) {
-        glyphId = posEvals[key];
-      }
-    }
-
-    if (glyphId !== null) {
-      if (event.repeat) return;
-      event.preventDefault();
-      this.handlers.quickAnnotate(node, glyphId);
     }
   }
 }

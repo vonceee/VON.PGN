@@ -44,7 +44,11 @@ let nextUniqueId = 0;
   host: { class: 'block' },
   template: `
     <div class="w-full flex flex-col" [class]="containerClass()">
-      <div class="relative w-full">
+      <div class="relative w-full"
+        [class.flex-1]="containerClass().includes('flex-1') || containerClass().includes('h-full')"
+        [class.flex]="containerClass().includes('flex-1') || containerClass().includes('h-full')"
+        [class.flex-col]="containerClass().includes('flex-1') || containerClass().includes('h-full')"
+        [class.min-h-0]="containerClass().includes('flex-1') || containerClass().includes('h-full')">
         <!-- Overlapping Label -->
         @if (label()) {
           <label
@@ -79,7 +83,7 @@ let nextUniqueId = 0;
           (focus)="onFocus($event)"
           (blur)="onBlur($event)"
           (keydown.enter)="onEnter($event)"
-          class="peer block w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm/6 text-slate-900 placeholder:text-muted transition-all duration-150 focus:outline-none"
+          class="peer block w-full rounded-xl bg-white px-3.5 py-2.5 text-sm/6 text-slate-900 placeholder:text-muted transition-all duration-150 focus:outline-none"
           [class.border-slate-200]="!error()"
           [class.focus:border-blue-600]="!error()"
           [class.focus:ring-2]="!error()"

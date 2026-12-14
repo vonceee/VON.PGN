@@ -13,20 +13,25 @@
       </svg>
     </button>
     @if (totalChapters() > 1) {
-    <button type="button" (click)="toggleSelectionMode()"
-      [title]="isSelectionMode() ? 'Exit chapter selection' : 'Delete multiple chapters'"
-      [attr.aria-pressed]="isSelectionMode()"
+    <button type="button" (click)="toggleSelectionMode('delete')"
+      [title]="selectionMode() === 'delete' ? 'Exit chapter deletion' : 'Delete multiple chapters'"
+      [attr.aria-pressed]="selectionMode() === 'delete'"
       class="p-1.5 transition-colors cursor-pointer flex items-center justify-center"
-      [class.bg-red-50]="isSelectionMode()" [class.text-red-600]="isSelectionMode()"
-      [class.hover:bg-red-100]="isSelectionMode()" [class.text-slate-600]="!isSelectionMode()"
-      [class.hover:text-red-600]="!isSelectionMode()" [class.hover:bg-slate-100]="!isSelectionMode()">
+      [class.bg-red-50]="selectionMode() === 'delete'" [class.text-red-600]="selectionMode() === 'delete'"
+      [class.hover:bg-red-100]="selectionMode() === 'delete'" [class.text-slate-600]="selectionMode() !== 'delete'"
+      [class.hover:text-red-600]="selectionMode() !== 'delete'" [class.hover:bg-slate-100]="selectionMode() !== 'delete'">
       <ng-icon name="heroTrashSolid" class="size-4"></ng-icon>
     </button>
     }
     }
     @if (isExportAllowed()) {
-    <button type="button" (click)="exportClicked.emit()" title="Export PGN"
-      class="p-1.5 transition-colors cursor-pointer hover:bg-slate-100 flex items-center justify-center text-slate-600 hover:text-slate-900">
+    <button type="button" (click)="toggleSelectionMode('export')"
+      [title]="selectionMode() === 'export' ? 'Exit export selection' : 'Export PGN'"
+      [attr.aria-pressed]="selectionMode() === 'export'"
+      class="p-1.5 transition-colors cursor-pointer flex items-center justify-center"
+      [class.bg-blue-50]="selectionMode() === 'export'" [class.text-blue-600]="selectionMode() === 'export'"
+      [class.hover:bg-blue-100]="selectionMode() === 'export'" [class.text-slate-600]="selectionMode() !== 'export'"
+      [class.hover:text-blue-600]="selectionMode() !== 'export'" [class.hover:bg-slate-100]="selectionMode() !== 'export'">
       <ng-icon name="heroArrowDownTraySolid" class="size-4"></ng-icon>
     </button>
     }
@@ -47,32 +52,34 @@
 
 @if (isSelectionMode()) {
 <div class="px-3 py-2 bg-slate-50/90 border-b border-slate-200/90 flex items-center justify-between gap-2 shrink-0 select-none">
-  <div class="flex flex-col min-w-0">
-    <span class="text-xs font-medium text-slate-700 truncate">
-      {{ selectedCount() }} selected
-    </span>
-    @if (allChaptersSelected()) {
-    <span class="text-[11px] font-medium text-amber-700 truncate">
-      Keep at least 1 chapter
-    </span>
-    }
+  <div class="flex items-center min-w-0">
+    <input type="checkbox" [checked]="allChaptersSelected()"
+      [indeterminate]="selectedCount() > 0 && !allChaptersSelected()"
+      (change)="toggleSelectAll()" [disabled]="isDeletingChapters()"
+      title="Select all or clear all" aria-label="Select all or clear all chapters"
+      class="size-4 rounded border-slate-300 cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+      [class.text-red-600]="selectionMode() === 'delete'"
+      [class.focus:ring-red-500]="selectionMode() === 'delete'"
+      [class.text-blue-600]="selectionMode() === 'export'"
+      [class.focus:ring-blue-500]="selectionMode() === 'export'" />
   </div>
 
   <div class="flex items-center gap-1.5 shrink-0">
-    @if (selectedCount() > 0) {
-    <button type="button" (click)="clearSelection()" [disabled]="isDeletingChapters()"
-      class="px-2 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 rounded-full transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
-      Clear
-    </button>
-    }
     <button type="button" (click)="exitSelectionMode()" [disabled]="isDeletingChapters()"
       class="px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 rounded-full transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
       Cancel
     </button>
+    @if (selectionMode() === 'delete') {
     <button type="button" (click)="requestBulkDelete()" [disabled]="!canBulkDelete()"
       class="px-3 py-1 text-xs font-medium rounded-full bg-red-50 text-red-700 hover:bg-red-100 hover:text-red-800 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
       {{ isDeletingChapters() ? 'Deleting...' : (selectedCount() > 0 ? 'Delete (' + selectedCount() + ')' : 'Delete') }}
     </button>
+    } @else {
+    <button type="button" (click)="requestBulkExport()" [disabled]="!canBulkExport()"
+      class="px-3 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-700 hover:bg-blue-100 hover:text-blue-800 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+      {{ selectedCount() > 0 ? 'Export (' + selectedCount() + ')' : 'Export' }}
+    </button>
+    }
   </div>
 </div>
 }
@@ -82,10 +89,12 @@
     class="flex-1 flex flex-col divide-y divide-slate-200/90">
     @for (chap of paginatedChapters(); track chap.id; let idx = $index) {
     <div cdkDrag [cdkDragData]="chap" [cdkDragDisabled]="!canEdit() || isOfflineMode || isSelectionMode()" role="button" tabindex="0"
-      (keydown.enter)="onRowKeydown($any($event), chap)" (keydown.space)="onRowKeydown($any($event), chap)" (click)="onRowClick(chap)" class="chapter-row px-3 py-2 relative flex items-center justify-between cursor-pointer group text-left transition-colors select-none
+      (keydown.enter)="onRowKeydown($any($event), chap)" (keydown.space)="onRowKeydown($any($event), chap)" (click)="onRowClick($event, chap)" class="chapter-row px-3 py-2 relative flex items-center justify-between cursor-pointer group text-left transition-colors select-none
             {{
               isSelectionMode()
-                ? (isChapterSelected(chap.id) ? 'bg-red-50/60 text-slate-900' : 'text-slate-700 hover:bg-slate-50')
+                ? (isChapterSelected(chap.id)
+                    ? (selectionMode() === 'export' ? 'bg-blue-50/60 text-slate-900' : 'bg-red-50/60 text-slate-900')
+                    : 'text-slate-700 hover:bg-slate-50')
                 : (currentChapter()?.id === chap.id
                     ? 'bg-blue-50/50 text-slate-900 font-medium'
                     : 'text-slate-700 hover:bg-slate-50')
@@ -96,9 +105,13 @@
       <div class="flex items-center gap-1.5 min-w-0">
         @if (isSelectionMode()) {
         <input type="checkbox" [checked]="isChapterSelected(chap.id)"
-          (click)="$event.stopPropagation()" (change)="toggleChapterSelection(chap.id)"
+          (click)="onCheckboxClick($event, chap)" (keydown.space)="$event.stopPropagation()"
           [attr.aria-label]="'Select ' + chap.name"
-          class="size-4 rounded text-red-600 border-slate-300 focus:ring-red-500 cursor-pointer shrink-0 mr-0.5" />
+          class="size-4 rounded border-slate-300 cursor-pointer shrink-0 mr-0.5"
+          [class.text-red-600]="selectionMode() === 'delete'"
+          [class.focus:ring-red-500]="selectionMode() === 'delete'"
+          [class.text-blue-600]="selectionMode() === 'export'"
+          [class.focus:ring-blue-500]="selectionMode() === 'export'" />
         } @else if (canEdit() && !isOfflineMode) {
         <div cdkDragHandle (click)="$event.stopPropagation()"
           class="cursor-grab active:cursor-grabbing p-1 -ml-1 text-slate-400 hover:text-slate-700 sm:opacity-0 sm:group-hover:opacity-100 opacity-60 transition-opacity flex items-center justify-center shrink-0"
@@ -133,17 +146,25 @@
   </div>
 </nav>
 
-@if (totalPages() > 1) {
+@if (isSelectionMode() || totalPages() > 1) {
 <footer class="border-t border-slate-200/90 bg-slate-50/60 flex items-stretch justify-between text-xs shrink-0 select-none
   min-h-[36px]">
-  <!-- Left Side: Range Display -->
+  <!-- Left Side: Selection Count & Range Display -->
   <div class="flex items-center px-3 py-2 min-w-0">
     <span class="text-[11px] text-gray-500 font-medium truncate">
-      {{ pageOffset() + 1 }}–{{ Math.min(pageOffset() + PAGE_SIZE, totalChapters()) }} of {{ totalChapters() }}
+      @if (isSelectionMode()) {
+        {{ selectedCount() }} selected
+        @if (totalPages() > 1) {
+          · {{ pageOffset() + 1 }}–{{ Math.min(pageOffset() + PAGE_SIZE, totalChapters()) }} of {{ totalChapters() }}
+        }
+      } @else {
+        {{ pageOffset() + 1 }}–{{ Math.min(pageOffset() + PAGE_SIZE, totalChapters()) }} of {{ totalChapters() }}
+      }
     </span>
   </div>
 
   <!-- Right Side: Pagination Navigation Controls -->
+  @if (totalPages() > 1) {
   <div class="flex items-stretch shrink-0">
     <button (click)="prevPage()" [disabled]="currentPage() === 1"
       class="px-2.5 flex items-center justify-center text-slate-800 hover:text-slate-950 hover:bg-slate-200/80 active:bg-slate-300 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent cursor-pointer transition-colors"
@@ -163,5 +184,6 @@
       </svg>
     </button>
   </div>
+  }
 </footer>
 }

@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal, computed, PLATFORM_ID, ElementRef, ViewChild } from '@angular/core';
 import { toSignal, toObservable } from '@angular/core/rxjs-interop';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Router, RouterModule, ActivatedRoute } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { StudyService } from '../services/study.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -14,19 +14,12 @@ import { of } from 'rxjs';
 import { ChessBoardComponent } from '@shared/chess';
 import { Study } from '../models/study.model';
 import type { Key } from 'chessground/types';
-import { NgIconComponent, provideIcons } from '@ng-icons/core';
-import {
-  heroBookOpen,
-  heroPuzzlePiece,
-  heroTrophy,
-  heroAcademicCap,
-  heroPlay,
-  heroPlus,
-} from '@ng-icons/heroicons/outline';
+import { provideIcons } from '@ng-icons/core';
+import { heroBookOpen } from '@ng-icons/heroicons/outline';
 
 
 import { FloatingCursorContainerDirective, FloatingCursorTriggerDirective } from '@shared/directives';
-import { FloatingCursorComponent, SelectComponent, SelectItem, TextInputComponent } from '@shared/ui';
+import { FloatingCursorComponent, TextInputComponent } from '@shared/ui';
 
 import { CapabilitiesService } from '../../../core/services/capabilities.service';
 
@@ -42,50 +35,23 @@ import { CapabilitiesService } from '../../../core/services/capabilities.service
     FloatingCursorContainerDirective,
     FloatingCursorTriggerDirective,
     FloatingCursorComponent,
-    SelectComponent,
     TextInputComponent,
   ],
   templateUrl: './study-list.component.html',
   providers: [
     provideIcons({
       heroBookOpen,
-      heroPuzzlePiece,
-      heroTrophy,
-      heroAcademicCap,
-      heroPlay,
-      heroPlus,
     })
   ]
 })
-export class StudyListComponent implements OnInit {
+export class StudyListComponent {
   private platformId = inject(PLATFORM_ID);
   private studyService = inject(StudyService);
   private toastService = inject(ToastService);
   public authService = inject(AuthService);
   private router = inject(Router);
   private dialog = inject(Dialog);
-  private route = inject(ActivatedRoute);
   @ViewChild('pgnFileInput') pgnFileInput?: ElementRef<HTMLInputElement>;
-
-  getCategoryIcon(category?: string): string {
-    switch (category) {
-      case 'opening_repertoire': return 'heroBookOpen';
-      case 'middlegame': return 'heroPuzzlePiece';
-      case 'endgame': return 'heroTrophy';
-      case 'lecture': return 'heroAcademicCap';
-      default: return 'heroAcademicCap';
-    }
-  }
-
-  getCategoryLabel(category?: string): string {
-    switch (category) {
-      case 'opening_repertoire': return 'Opening';
-      case 'middlegame': return 'Middlegame';
-      case 'endgame': return 'Endgame';
-      case 'lecture': return 'Lecture';
-      default: return 'Study';
-    }
-  }
 
 
 
@@ -95,16 +61,6 @@ export class StudyListComponent implements OnInit {
   isLoading = signal(false);
   searchQuery = signal('');
   sortBy = signal<'last_updated' | 'alphabetical'>('last_updated');
-  categoryFilter = signal<'all' | 'general' | 'opening_repertoire' | 'middlegame' | 'endgame' | 'lecture'>('all');
-
-  readonly categoryOptions: SelectItem<'all' | 'general' | 'opening_repertoire' | 'middlegame' | 'endgame' | 'lecture'>[] = [
-    { label: 'All categories', value: 'all' },
-    { label: 'General study', value: 'general' },
-    { label: 'Opening repertoire', value: 'opening_repertoire' },
-    { label: 'Middlegame', value: 'middlegame' },
-    { label: 'Endgame', value: 'endgame' },
-    { label: 'Lecture', value: 'lecture' },
-  ];
 
 
   refreshTrigger = signal(0);
@@ -113,7 +69,6 @@ export class StudyListComponent implements OnInit {
     isLoggedIn: this.isLoggedIn(),
     search: this.searchQuery(),
     sort: this.sortBy(),
-    category: this.categoryFilter(),
     refresh: this.refreshTrigger(),
   }));
 
@@ -125,11 +80,10 @@ export class StudyListComponent implements OnInit {
         if (!isPlatformBrowser(this.platformId) || (!this.isOfflineMode && !params.isLoggedIn)) {
           return of({ data: [] });
         }
-        const forceRefresh = !!(params.search || params.sort !== 'last_updated' || params.category !== 'all' || params.refresh > 0);
-        const categoryVal = params.category === 'all' ? undefined : params.category;
+        const forceRefresh = !!(params.search || params.sort !== 'last_updated' || params.refresh > 0);
         return this.studyService.getStudies(
           true,
-          categoryVal,
+          undefined,
           forceRefresh,
           params.search,
           params.sort
@@ -143,24 +97,9 @@ export class StudyListComponent implements OnInit {
 
   studies = computed(() => this.studiesResult()?.data || []);
 
-  ngOnInit() {
-    this.route.queryParams.subscribe(params => {
-      const category = params['category'];
-      if (category === 'opening_repertoire' || category === 'general' || category === 'middlegame' || category === 'endgame' || category === 'lecture') {
-        this.categoryFilter.set(category);
-      }
-    });
-  }
-
   onSearchInput(event: Event) {
     const value = (event.target as HTMLInputElement).value;
     this.searchQuery.set(value);
-  }
-
-
-  onCategoryFilterChange(event: Event) {
-    const value = (event.target as HTMLSelectElement).value as 'all' | 'general' | 'opening_repertoire' | 'middlegame' | 'endgame';
-    this.categoryFilter.set(value);
   }
 
   clearSearch() {
@@ -189,7 +128,7 @@ export class StudyListComponent implements OnInit {
         fileName || 'Imported PGN',
         '',
         'private',
-        'general',
+        'opening_repertoire',
         'white',
         pgnContent
       ).subscribe({
@@ -259,7 +198,7 @@ export class StudyListComponent implements OnInit {
           result.name || 'Untitled Study',
           '',
           result.visibility || 'private',
-          result.category || 'general',
+          result.category || 'opening_repertoire',
           result.orientation || 'white',
           result.pgn
         ).subscribe({

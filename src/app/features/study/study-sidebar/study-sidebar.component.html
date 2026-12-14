@@ -15,10 +15,10 @@
       [currentChapter]="currentChapter()" [canEdit]="canEdit()" [isExportAllowed]="isExportAllowed()"
       [isOwner]="isOwner()" [isDeletingChapters]="isDeletingChapters()" (chapterSelected)="selectChapter($event)"
       (chapterEditClicked)="onEditChapter($event.event, $event.chapter)"
-      (chaptersReordered)="handleChaptersReordered($event)"
-      (chaptersDeleteRequested)="onBulkDeleteChapters($event)" (addChapterClicked)="selectSection('add-chapter')"
-      (exportClicked)="openExportDialog()" (membersClicked)="openMembersDialog()"
-      (settingsClicked)="openSettingsDialog()">
+      (chaptersReordered)="handleChaptersReordered($event)" (chaptersDeleteRequested)="onBulkDeleteChapters($event)"
+      (chaptersExportRequested)="onBulkExportChapters($event)"
+      (addChapterClicked)="selectSection('add-chapter')"
+      (membersClicked)="openMembersDialog()" (settingsClicked)="openSettingsDialog()">
     </app-study-chapters-list>
   </div>
 
@@ -87,7 +87,7 @@
   <div class="flex items-center justify-between pr-4 shrink-0">
     <h3 class="mx-4 font-mono text-sm/7 font-medium tracking-widest text-gray-500 uppercase">New Chapter</h3>
     <button type="button" (click)="selectSection('chapters')"
-      class="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer"
+      class="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer rounded-md"
       title="Back to chapters">
       <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -95,8 +95,9 @@
     </button>
   </div>
   <app-study-add-chapter class="flex-1 flex flex-col min-h-0 min-w-0" [study]="s" [currentChapter]="currentChapter()"
-    [canEdit]="canEdit()" [(newChapterActiveTab)]="newChapterActiveTab" [(newChapterOrientation)]="newChapterOrientation"
-    [(newChapterFen)]="newChapterFen" (chapterCreated)="handleChapterCreated($event)">
+    [canEdit]="canEdit()" [(newChapterActiveTab)]="newChapterActiveTab"
+    [(newChapterOrientation)]="newChapterOrientation" [(newChapterFen)]="newChapterFen"
+    (chapterCreated)="handleChapterCreated($event)">
   </app-study-add-chapter>
   }
 
@@ -110,7 +111,7 @@
       </span>
     </div>
     <button type="button" (click)="selectSection('chapters')"
-      class="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer"
+      class="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer rounded-md"
       title="Back to chapters">
       <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -125,7 +126,7 @@
   <div class="flex items-center justify-between pr-4 shrink-0">
     <h3 class="mx-4 font-mono text-sm/7 font-medium tracking-widest text-gray-500 uppercase">Study Export</h3>
     <button type="button" (click)="selectSection('chapters')"
-      class="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer"
+      class="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer rounded-md"
       title="Back to chapters">
       <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -141,8 +142,7 @@
   <div class="flex items-center justify-between pr-4 shrink-0">
     <h3 class="mx-4 font-mono text-sm/7 font-medium tracking-widest text-gray-500 uppercase">Annotate</h3>
     <button type="button" (click)="selectSection('chapters')"
-      class="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer"
-      title="Back to chapters">
+      class="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer rounded-md">
       <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
       </svg>
@@ -160,12 +160,12 @@
   } @else if (displayMode() === 'chapters' || isOfflineMode) {
   <app-study-chapters-list class="flex-1 flex flex-col min-h-0 min-w-0" [study]="s" [currentChapter]="currentChapter()"
     [canEdit]="canEdit()" [isExportAllowed]="isExportAllowed()" [isOwner]="isOwner()"
-    [isDeletingChapters]="isDeletingChapters()"
-    (chapterSelected)="selectChapter($event)" (chapterEditClicked)="onEditChapter($event.event, $event.chapter)"
-    (chaptersReordered)="handleChaptersReordered($event)"
-    (chaptersDeleteRequested)="onBulkDeleteChapters($event)" (addChapterClicked)="selectSection('add-chapter')"
-    (exportClicked)="openExportDialog()" (membersClicked)="openMembersDialog()"
-    (settingsClicked)="openSettingsDialog()">
+    [isDeletingChapters]="isDeletingChapters()" (chapterSelected)="selectChapter($event)"
+    (chapterEditClicked)="onEditChapter($event.event, $event.chapter)"
+    (chaptersReordered)="handleChaptersReordered($event)" (chaptersDeleteRequested)="onBulkDeleteChapters($event)"
+    (chaptersExportRequested)="onBulkExportChapters($event)"
+    (addChapterClicked)="selectSection('add-chapter')"
+    (membersClicked)="openMembersDialog()" (settingsClicked)="openSettingsDialog()">
   </app-study-chapters-list>
   <div class="border-t border-slate-200/90"></div>
   <app-study-metadata class="flex-1 flex flex-col min-h-0 min-w-0" [canEdit]="canEdit()"

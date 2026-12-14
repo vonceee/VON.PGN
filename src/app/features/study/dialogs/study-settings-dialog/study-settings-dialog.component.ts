@@ -65,14 +65,6 @@ export class StudySettingsDialogComponent {
     { label: 'Only me', value: 'owner' },
   ];
 
-  readonly categoryOptions: SelectItem<'general' | 'opening_repertoire' | 'middlegame' | 'endgame' | 'lecture'>[] = [
-    { label: 'General Study', value: 'general' },
-    { label: 'Opening Repertoire', value: 'opening_repertoire' },
-    { label: 'Middlegame', value: 'middlegame' },
-    { label: 'Endgame', value: 'endgame' },
-    { label: 'Lecture', value: 'lecture' },
-  ];
-
   readonly repertoireOrientationOptions: SelectItem<'white' | 'black'>[] = [
     { label: 'White Repertoire', value: 'white' },
     { label: 'Black Repertoire', value: 'black' },
@@ -82,7 +74,6 @@ export class StudySettingsDialogComponent {
   settingsVisibility = signal<'public' | 'unlisted' | 'private'>('public');
   settingsEngineVisibility = signal<'everyone' | 'owner'>('everyone');
   settingsExportVisibility = signal<'everyone' | 'owner'>('owner');
-  settingsCategory = signal<'general' | 'opening_repertoire' | 'middlegame' | 'endgame' | 'lecture'>('general');
   settingsOrientation = signal<'white' | 'black'>('white');
   settingsPreviewFen = signal('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
   settingsPreviewLastMove = signal<string | null>(null);
@@ -90,8 +81,6 @@ export class StudySettingsDialogComponent {
   isConfirmingDeleteStudy = signal(false);
   deleteStudyConfirmText = signal('');
   isChatCleared = signal(false);
-
-  private previousCategory?: string;
 
   constructor() {
     effect(() => {
@@ -101,20 +90,10 @@ export class StudySettingsDialogComponent {
         this.settingsVisibility.set(s.visibility || 'public');
         this.settingsEngineVisibility.set(s.engine_visibility || 'everyone');
         this.settingsExportVisibility.set(s.export_visibility || 'owner');
-        this.settingsCategory.set(s.category || 'general');
-        this.previousCategory = s.category || 'general';
         this.settingsOrientation.set(s.orientation || 'white');
         this.settingsPreviewFen.set(s.preview_fen || 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
         this.settingsPreviewLastMove.set(s.preview_last_move || null);
       }
-    });
-
-    effect(() => {
-      const cat = this.settingsCategory();
-      if (cat === 'lecture' && this.previousCategory !== 'lecture') {
-        this.settingsEngineVisibility.set('owner');
-      }
-      this.previousCategory = cat;
     });
   }
 
@@ -156,8 +135,8 @@ export class StudySettingsDialogComponent {
       visibility: this.settingsVisibility(),
       engine_visibility: this.settingsEngineVisibility(),
       export_visibility: this.settingsExportVisibility(),
-      category: this.settingsCategory(),
-      orientation: this.settingsCategory() === 'opening_repertoire' ? this.settingsOrientation() : 'white',
+      category: 'opening_repertoire',
+      orientation: this.settingsOrientation(),
       preview_fen: this.settingsPreviewFen(),
       preview_last_move: this.settingsPreviewLastMove() || undefined,
     }).subscribe({

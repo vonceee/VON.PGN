@@ -160,7 +160,7 @@ export class OfflineStudyService implements StudyRepository {
     name: string,
     description: string = '',
     visibility: string = 'public',
-    category: string = 'general',
+    category: string = 'opening_repertoire',
     orientation: string = 'white',
     pgn?: string
   ): Observable<{ data: Study }> {

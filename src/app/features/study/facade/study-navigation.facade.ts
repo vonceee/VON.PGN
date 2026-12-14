@@ -15,7 +15,7 @@ import { AudioService } from '../../../core/services/audio.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { OpeningService } from '../../../core/services/opening.service';
-import { MoveNode, StudyChapter, StudySyncedPayload, GLYPH_MAPPING } from '../models/study.model';
+import { MoveNode, StudyChapter, StudySyncedPayload } from '../models/study.model';
 import {
   buildTreeFromMoves,
   updateNodeInTree,
@@ -99,7 +99,16 @@ export class StudyNavigationFacade {
   isActionInProgress = signal(false);
   activeTab = signal<'notation' | 'chapters' | 'chat'>('notation');
   activeSection = signal<'chapters' | 'add-chapter' | 'settings' | 'members' | 'chat' | 'export' | 'annotate'>('chapters');
+  annotateFocusTrigger = signal(0);
   splitSection = signal<'chat' | null>(null);
+
+  // Add Chapter / Board Editor shared state
+  newChapterFen = signal('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
+  newChapterOrientation = signal<'white' | 'black'>('white');
+  newChapterActiveTab = signal<'empty' | 'editor' | 'fen' | 'pgn'>('empty');
+  isBoardEditorActive = computed(() =>
+    this.activeSection() === 'add-chapter' && this.newChapterActiveTab() === 'editor'
+  );
 
   hasNextChapter = computed(() => {
     const s = this.study();
@@ -268,21 +277,6 @@ export class StudyNavigationFacade {
     const node = this.currentNode();
     if (!node || !node.uci || node.uci.length < 4) return undefined;
     return [node.uci.slice(0, 2), node.uci.slice(2, 4)] as any[];
-  });
-
-  activeGlyphs = computed(() => {
-    const node = this.currentNode();
-    if (!node || !node.glyphs || node.glyphs.length === 0 || !node.uci || node.uci.length < 4) {
-      return [];
-    }
-    const moveGlyphId = node.glyphs.find(id => [1, 2, 3, 4, 5, 6].includes(Number(id)));
-    if (!moveGlyphId || !GLYPH_MAPPING[moveGlyphId]) return [];
-    const meta = GLYPH_MAPPING[moveGlyphId];
-    return [{
-      square: node.uci.slice(2, 4),
-      symbol: meta.symbol,
-      class: meta.class,
-    }];
   });
 
   isOwner = this.studyService.isOwner;
@@ -783,15 +777,15 @@ export class StudyNavigationFacade {
     if (!this.canEdit()) return;
     this.updateCurrentPosition(node);
     this.activeSection.set('annotate');
+    this.annotateFocusTrigger.update((v) => v + 1);
   }
 
-  saveAnnotation(node: MoveNode, comment: string, glyphs: number[]) {
+  saveAnnotation(node: MoveNode, comment: string) {
     if (!this.canEdit()) return;
 
     this.moveTree.update((tree) =>
       updateNodeInTree(tree, node.fen, node.ply, {
         comments: comment.trim() ? [comment.trim()] : [],
-        glyphs: glyphs,
       })
     );
 
@@ -952,26 +946,6 @@ export class StudyNavigationFacade {
           this.studyService.getStudy(s.id);
         },
       });
-  }
-
-  quickAnnotate(node: MoveNode, glyphId: number) {
-    this.moveTree.update((tree) =>
-      updateNodeInTree(tree, node.fen, node.ply, {
-        glyphs: glyphId === 0 ? [] : [glyphId],
-      })
-    );
-
-    this.studyService
-      .emitMove(
-        '',
-        this.currentFen(),
-        this.moveTree(),
-        this.boardOrientation(),
-        this.isSyncing()
-      )
-      .subscribe();
-
-    this.audioService.playNavigationSound();
   }
 
   selectChapter(chap: StudyChapter) {

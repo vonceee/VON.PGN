@@ -18,65 +18,20 @@ import { DialogRef } from '@angular/cdk/dialog';
       </div>
 
       <div class="flex-1 overflow-y-auto p-8">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <!-- Move Annotations -->
-          <div class="space-y-4">
-            <div class="space-y-2">
-              @for (item of moveShortcuts; track item.key) {
-                <div class="flex items-center justify-between py-1.5 border-b border-slate-200 last:border-0 group">
-                  <span class="text-sm/6 opacity-80 group-hover:text-slate-900">
-                    {{ item.label }}
-                  </span>
-                  <div class="flex items-center gap-2">
-                    @if (item.symbol) {
-                      <span class="text-xs text-gray-500 bg-slate-200 px-1.5 py-0.5 rounded">{{ item.symbol }}</span>
-                    }
-                    <kbd class="min-w-[24px] h-6 flex items-center justify-center px-1.5 bg-surface border border-slate-200 rounded text-xs font-semibold">{{ item.key }}</kbd>
-                  </div>
-                </div>
-              }
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-2">
+          @for (item of otherShortcuts; track item.label) {
+            <div class="flex items-center justify-between py-1.5 group">
+              <span class="text-sm/6 opacity-80 group-hover:text-slate-900">
+                {{ item.label }}
+              </span>
+              <div class="flex items-center gap-1">
+                @for (key of item.keys; track $index) {
+                   <kbd class="min-w-[24px] h-6 flex items-center justify-center px-1.5 bg-surface border border-slate-200 rounded text-xs font-semibold text-gray-500">{{ key }}</kbd>
+                   @if (!$last) { <span class="text-xs mx-0.5">/</span> }
+                }
+              </div>
             </div>
-          </div>
-
-          <!-- Positional Annotations -->
-          <div class="space-y-4">
-            <div class="space-y-2">
-              @for (item of posShortcuts; track item.key) {
-                <div class="flex items-center justify-between py-1.5 border-b border-slate-200 last:border-0 group">
-                  <span class="text-sm/6 opacity-80 group-hover:text-slate-900">
-                    {{ item.label }}
-                  </span>
-                  <div class="flex items-center gap-2">
-                    <span class="text-xs text-gray-500 bg-slate-200 px-1.5 py-0.5 rounded">{{ item.symbol }}</span>
-                    <div class="flex items-center gap-1">
-                      <kbd class="h-6 flex items-center justify-center px-1.5 bg-surface border border-slate-200 rounded text-xs font-semibold text-gray-500">Shift</kbd>
-                      <span class="text-xs">+</span>
-                      <kbd class="w-6 h-6 flex items-center justify-center bg-surface border border-slate-200 rounded text-xs font-semibold">{{ item.key }}</kbd>
-                    </div>
-                  </div>
-                </div>
-              }
-            </div>
-          </div>
-
-          <!-- Navigation & Others -->
-          <div class="space-y-4 md:col-span-2 pt-4 border-t border-slate-200">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-2">
-              @for (item of otherShortcuts; track item.label) {
-                <div class="flex items-center justify-between py-1.5 group">
-                  <span class="text-sm/6 opacity-80 group-hover:text-slate-900">
-                    {{ item.label }}
-                  </span>
-                  <div class="flex items-center gap-1">
-                    @for (key of item.keys; track $index) {
-                       <kbd class="min-w-[24px] h-6 flex items-center justify-center px-1.5 bg-surface border border-slate-200 rounded text-xs font-semibold text-gray-500">{{ key }}</kbd>
-                       @if (!$last) { <span class="text-xs mx-0.5">/</span> }
-                    }
-                  </div>
-                </div>
-              }
-            </div>
-          </div>
+          }
         </div>
       </div>
     </div>
@@ -84,27 +39,6 @@ import { DialogRef } from '@angular/cdk/dialog';
 })
 export class ShortcutsDialogComponent {
   dialogRef = inject(DialogRef);
-
-  moveShortcuts = [
-    { key: '1', symbol: '!', label: 'Good move' },
-    { key: '2', symbol: '?', label: 'Mistake' },
-    { key: '3', symbol: '!!', label: 'Brilliant' },
-    { key: '4', symbol: '??', label: 'Blunder' },
-    { key: '5', symbol: '!?', label: 'Interesting' },
-    { key: '6', symbol: '?!', label: 'Dubious' },
-    { key: '7', symbol: '□', label: 'Only move' },
-    { key: '8', symbol: '⊙', label: 'Zugzwang' },
-    { key: '0', symbol: '', label: 'Clear all' },
-  ];
-
-  posShortcuts = [
-    { key: '1', symbol: '=', label: 'Equal position' },
-    { key: '2', symbol: '±', label: 'White is better' },
-    { key: '3', symbol: '∓', label: 'Black is better' },
-    { key: '4', symbol: '+-', label: 'White is winning' },
-    { key: '5', symbol: '-+', label: 'Black is winning' },
-    { key: '6', symbol: '∞', label: 'Unclear' },
-  ];
 
   otherShortcuts = [
     { label: 'Flip Board', keys: ['F'] },
