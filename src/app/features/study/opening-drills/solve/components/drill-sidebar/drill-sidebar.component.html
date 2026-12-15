@@ -11,13 +11,8 @@
       }
       @if (chapterOptions().length > 0) {
       <div class="mt-3">
-        <app-select
-          label="Start from chapter"
-          [items]="chapterOptions()"
-          [value]="currentChapterIndex()"
-          [disabled]="chapterOptions().length <= 1"
-          (itemSelected)="onChapterSelected($event)"
-        />
+        <app-select label="Start from chapter" [items]="chapterOptions()" [value]="currentChapterIndex()"
+          [disabled]="chapterOptions().length <= 1" (itemSelected)="onChapterSelected($event)" />
       </div>
       }
     </div>
@@ -42,14 +37,10 @@
     </div>
   </div>
 
-  <!-- Mistake Warning and Chapter Review Link -->
   @if (lastMistake(); as mistake) {
   <div class="px-2 py-1 flex flex-col gap-1 min-w-0">
-    <span class="text-xs font-medium text-rose-600">
-      Incorrect move ({{ mistake.played }}). Try again.
-    </span>
     <div class="flex items-center gap-1 text-xs text-gray-500 min-w-0">
-      <span class="shrink-0">Review line -</span>
+      <span class="shrink-0">? </span>
       <a [routerLink]="['/study', mistake.studyId]" [queryParams]="{ chapter: mistake.chapterId }" target="_blank"
         class="underline hover:text-slate-800 truncate min-w-0" [title]="mistake.chapterName">
         {{ mistake.chapterName }}
@@ -59,20 +50,15 @@
   }
 
   <!-- Action Buttons -->
-  <div class="flex items-center justify-center gap-3 transition-all duration-300 p-2 rounded-xl border border-transparent relative">
-    <button
-      type="button"
-      title="Pause drill"
-      aria-label="Pause drill"
+  <div
+    class="flex items-center justify-center gap-3 transition-all duration-300 p-2 rounded-xl border border-transparent relative">
+    <button type="button" title="Pause drill" aria-label="Pause drill"
       class="size-11 flex items-center justify-center rounded-full bg-slate-900 hover:bg-slate-800 text-white cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       (click)="pause.emit()">
       <ng-icon name="heroPause" size="1.25rem"></ng-icon>
     </button>
     @if (canRestart()) {
-    <button
-      type="button"
-      title="Restart from Chapter 1"
-      aria-label="Restart from Chapter 1"
+    <button type="button" title="Restart from Chapter 1" aria-label="Restart from Chapter 1"
       class="size-11 flex items-center justify-center rounded-full border border-slate-300 hover:bg-slate-100 text-slate-800 cursor-pointer transition-colors"
       (click)="restart.emit()">
       <ng-icon name="heroArrowPath" size="1.25rem"></ng-icon>
