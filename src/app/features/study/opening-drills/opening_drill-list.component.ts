@@ -51,9 +51,9 @@ export class OpeningDrillListComponent implements OnInit {
   progressMap = this.drillProgressService.progressMap;
 
   readonly colorOptions: SelectItem<'all' | 'white' | 'black'>[] = [
-    { label: 'All colors', value: 'all' },
-    { label: 'White', value: 'white' },
-    { label: 'Black', value: 'black' },
+    { label: '.', value: 'all' },
+    { label: '..', value: 'white' },
+    { label: '...', value: 'black' },
   ];
 
   hasActiveFilters = computed(() =>

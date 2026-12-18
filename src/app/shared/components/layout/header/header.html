@@ -1,25 +1,18 @@
-<header
-  class="sticky top-0 z-50 flex w-full items-center justify-between px-4 lg:px-16 py-1.5 border-b border-slate-200">
-  <a routerLink="/home" class="text-xl text-blue-600 font-extrabold flex items-center gap-2 shrink-0 group ">
-    vonchess
-  </a>
-
+<header class="sticky bg-white top-0 z-50 flex w-full items-center justify-between px-4 lg:px-16 py-1.5">
   <!-- Desktop Navigation -->
   <div class="hidden lg:flex ml-8 gap-2 mr-auto">
     <!-- Learn Direct Link -->
     <a routerLink="/study" routerLinkActive #learnActive="routerLinkActive"
       [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' }"
-      [class.bg-slate-200]="learnActive.isActive"
-      class="relative flex items-center gap-1.5 cursor-pointer text-sm/6 lg:text-base px-2 py-1 rounded-md hover:bg-slate-200 transition-colors">
-      <span>Learn</span>
+      class="relative flex items-center gap-1.5 cursor-pointer text-sm/6 lg:text-base px-2 py-1 hover:underline">
+      <span>_</span>
     </a>
 
     <!-- Practice Direct Link -->
     <a routerLink="/study/drills" routerLinkActive #practiceActive="routerLinkActive"
       [routerLinkActiveOptions]="{ paths: 'subset', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' }"
-      [class.bg-slate-200]="practiceActive.isActive"
-      class="relative flex items-center gap-1.5 cursor-pointer text-sm/6 lg:text-base px-2 py-1 rounded-md hover:bg-slate-200 transition-colors">
-      <span>Practice</span>
+      class="relative flex items-center gap-1.5 cursor-pointer text-sm/6 lg:text-base px-2 py-1 hover:underline">
+      <span>_</span>
     </a>
 
     @if (false) {
@@ -127,8 +120,8 @@
     <!-- Desktop Search Bar -->
     <div class="relative hidden lg:block group/search" #searchContainer>
       <div class="flex items-center h-8 w-44 lg:w-64 px-4">
-        <input #searchInput type="text" placeholder="search user..." [value]="searchQuery()"
-          (input)="onSearchInput($event)" (focus)="isSearchOpen.set(true)" class="outline-none text-sm/6 w-full pl-2" />
+        <input #searchInput type="text" placeholder="..." [value]="searchQuery()" (input)="onSearchInput($event)"
+          (focus)="isSearchOpen.set(true)" class="outline-none text-sm/6 w-full pl-2" />
 
         @if (isSearching()) {
 

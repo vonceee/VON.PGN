@@ -5,9 +5,9 @@
     class="w-full grid grid-cols-1 md:grid-cols-[2rem_minmax(0,1fr)_2rem] lg:grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] xl:grid-cols-[3.5rem_minmax(0,1fr)_3.5rem] relative">
 
     <aside
-      class="hidden md:block md:col-start-1 md:col-end-2 border-x border-slate-200/90 relative pointer-events-none select-none z-10 w-full h-full overflow-hidden"
+      class="hidden md:block md:col-start-1 md:col-end-2 relative pointer-events-none select-none z-10 w-full h-full overflow-hidden"
       aria-hidden="true">
-      <svg class="w-full h-full stroke-slate-300/80" fill="none">
+      <svg class="w-full h-full" fill="none">
         <defs>
           <pattern id="diagonal-rail-study-left" width="14" height="14" patternUnits="userSpaceOnUse"
             patternTransform="rotate(-45)">
@@ -20,55 +20,30 @@
 
     <main class="relative z-10 w-full min-w-0 col-start-1 md:col-start-2 md:col-end-3 px-4 flex flex-col">
 
-      <div class="structural-divider" aria-hidden="true">
-        <div class="structural-divider-line"></div>
-      </div>
+      <!-- Search & Filter Bar -->
+      <div class="flex items-center gap-3">
+        <input label="" placeholder="..." [(ngModel)]="searchQuery" class="outline-none text-sm/6 w-full pl-2">
+        @if (searchQuery()) {
+        <button suffix type="button" (click)="clearSearch()" class="text-gray-500 hover:text-slate-900 cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4">
+            <path
+              d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+          </svg>
+        </button>
+        }
 
-      <!-- Controls & Filters Section -->
-      <div class="py-6 sm:py-8">
-        <!-- Search & Filter Bar -->
-        <div class="flex items-center gap-3">
-          <app-text-input label="" [placeholder]="isOfflineMode ? 'search PGN files...' : 'search studies...'"
-            [(ngModel)]="searchQuery" [hasPrefix]="true" [hasSuffix]="searchQuery().length > 0" class="flex-1 min-w-0">
-            <svg prefix xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"
-              class="size-4 text-gray-500">
-              <path fill-rule="evenodd"
-                d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z"
-                clip-rule="evenodd" />
-            </svg>
-            @if (searchQuery()) {
-            <button suffix type="button" (click)="clearSearch()"
-              class="text-gray-500 hover:text-slate-900 cursor-pointer">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4">
-                <path
-                  d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
-              </svg>
-            </button>
-            }
-          </app-text-input>
+        <!-- Hidden file input for PGN import in offline mode -->
+        @if (isOfflineMode) {
+        <input #pgnFileInput type="file" (change)="onPgnFileSelected($event)"
+          accept=".pgn,.txt,text/plain,application/x-chess-pgn,application/octet-stream,*/*" class="hidden">
+        }
 
-          <!-- Hidden file input for PGN import in offline mode -->
-          @if (isOfflineMode) {
-          <input #pgnFileInput type="file" (change)="onPgnFileSelected($event)"
-            accept=".pgn,.txt,text/plain,application/x-chess-pgn,application/octet-stream,*/*" class="hidden">
-          }
-
-          <!-- Create Study / Import PGN Button (Inline with Search) -->
-          @if (isLoggedIn() || isOfflineMode) {
-          <button
-            class="inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-xl cursor-pointer text-slate-800 hover:text-slate-950 hover:bg-slate-100 active:bg-slate-200 active:scale-95 transition-all"
-            (click)="onAddClick()" [title]="isOfflineMode ? 'Import PGN file' : 'Create study'">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
-              stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" class="size-5.5 text-slate-800">
-              <path d="M12 4.5v15m7.5-7.5h-15" />
-            </svg>
-          </button>
-          }
-        </div>
-      </div>
-
-      <div class="structural-divider" aria-hidden="true">
-        <div class="structural-divider-line"></div>
+        <!-- Create Study / Import PGN Button (Inline with Search) -->
+        @if (isLoggedIn() || isOfflineMode) {
+        <button class="inline-flex hover:underline cursor-pointer" (click)="onAddClick()">
+          _
+        </button>
+        }
       </div>
 
       <!-- Studies Content Area -->
@@ -126,8 +101,7 @@
         <!-- Desktop / Online Studies Grid -->
         <div class="flex flex-col gap-2 md:grid md:grid-cols-2 md:gap-6">
           @for (study of studies(); track study.id) {
-          <div [appFloatingCursorTrigger]="'Study'"
-            [cursorIcon]="'heroBookOpen'" [routerLink]="'/study/' + study.id"
+          <div [appFloatingCursorTrigger]="'Study'" [cursorIcon]="'heroBookOpen'" [routerLink]="'/study/' + study.id"
             class="bg-slate-900 text-white border rounded-md flex flex-col md:flex-row-reverse overflow-hidden hover:border-white/30 transition-all duration-200 cursor-pointer md:cursor-none group">
             <!-- Chess Board Preview Container (Desktop Only) -->
             <div
@@ -169,9 +143,9 @@
 
     <!-- COLUMN 3: RIGHT STRUCTURAL GUTTER RAIL (Architectural Diagonal Lines) -->
     <aside
-      class="hidden md:block md:col-start-3 md:col-end-4 border-x border-slate-200/90 relative pointer-events-none select-none z-10 w-full h-full overflow-hidden"
+      class="hidden md:block md:col-start-3 md:col-end-4 relative pointer-events-none select-none z-10 w-full h-full overflow-hidden"
       aria-hidden="true">
-      <svg class="w-full h-full stroke-slate-300/80" fill="none">
+      <svg class="w-full h-full" fill="none">
         <defs>
           <pattern id="diagonal-rail-study-right" width="14" height="14" patternUnits="userSpaceOnUse"
             patternTransform="rotate(-45)">

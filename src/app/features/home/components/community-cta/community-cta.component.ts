@@ -28,7 +28,7 @@ import {
   template: `
     <section class="community-cta-section py-10 md:py-16">
       <div
-        class="bg-gradient-to-br from-slate-900 via-slate-850 to-blue-950 text-white rounded-4xl p-8 sm:p-12 md:p-16 border border-white/10 shadow-2xl relative overflow-hidden text-center max-w-5xl mx-auto">
+        class="from-slate-900 via-slate-850 to-blue-950 text-white rounded-4xl p-8 sm:p-12 md:p-16 border border-white/10 shadow-2xl relative overflow-hidden text-center max-w-5xl mx-auto">
 
         <!-- Background Ambient Glow Accents -->
         <div

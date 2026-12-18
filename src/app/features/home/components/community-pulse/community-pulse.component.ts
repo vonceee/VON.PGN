@@ -106,7 +106,7 @@ import { CreatorActivityFeedComponent } from '../creator-activity-feed/creator-a
           </div>
 
           <!-- Card 3: Open Source -->
-          <div class="p-6 rounded-3xl bg-gradient-to-br from-slate-900 to-slate-800 text-white shadow-md">
+          <div class="p-6 rounded-3xl from-slate-900 to-slate-800 text-white shadow-md">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-semibold text-blue-400">100% Free & Open</span>
               <span class="text-xs text-slate-400 font-mono">v2.4</span>

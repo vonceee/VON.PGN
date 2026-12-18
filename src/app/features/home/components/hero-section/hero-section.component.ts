@@ -4,14 +4,10 @@ import {
   inject,
 } from '@angular/core';
 import { PresenceService } from '../../../../core/services/presence.service';
-import { ChessWebGLSceneComponent } from '../chess-webgl-scene/chess-webgl-scene.component';
 
 @Component({
   selector: 'app-hero-section',
   standalone: true,
-  imports: [
-    ChessWebGLSceneComponent,
-  ],
   template: `
     <section class="relative py-8 md:py-14 min-h-[480px] flex flex-col justify-center">
       <div class="relative z-10 w-full flex flex-col md:flex-row items-center justify-between gap-8 lg:gap-12 px-2 sm:px-4 md:px-6">
@@ -39,10 +35,6 @@ import { ChessWebGLSceneComponent } from '../chess-webgl-scene/chess-webgl-scene
               a chess practice platform with features for studying <span class="text-blue-600 font-medium">openings</span>, <span class="text-blue-600 font-medium">puzzles</span>, composed to build mastery directly into your play.
             </p>
           </div>
-        </div>
-
-        <div class="hidden md:flex flex-1 items-center justify-center relative w-full h-[360px] lg:h-[420px] xl:h-[460px] min-w-0 overflow-hidden pointer-events-none">
-          <app-chess-webgl-scene class="w-full h-full block"></app-chess-webgl-scene>
         </div>
       </div>
     </section>

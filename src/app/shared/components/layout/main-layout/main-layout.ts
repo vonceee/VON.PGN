@@ -1,6 +1,6 @@
 import { Component, inject, signal, computed } from '@angular/core';
 import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
-import { Header, FooterComponent } from '@shared/layout';
+import { Header } from '@shared/layout';
 import { LayoutService } from '../../../../core/services/layout.service';
 import { CapabilitiesService } from '../../../../core/services/capabilities.service';
 import { CommonModule } from '@angular/common';
@@ -9,7 +9,7 @@ import { filter } from 'rxjs/operators';
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [RouterOutlet, Header, FooterComponent, CommonModule],
+  imports: [RouterOutlet, Header, CommonModule],
   templateUrl: './main-layout.html',
   styles: [
     `

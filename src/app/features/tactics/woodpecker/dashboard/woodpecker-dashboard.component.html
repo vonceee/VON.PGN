@@ -6,9 +6,9 @@
 
     <!-- COLUMN 1: LEFT STRUCTURAL GUTTER RAIL (Architectural Diagonal Lines) -->
     <aside
-      class="hidden md:block md:col-start-1 md:col-end-2 border-x border-slate-200/90 relative pointer-events-none select-none z-10 w-full h-full overflow-hidden"
+      class="hidden md:block md:col-start-1 md:col-end-2 relative pointer-events-none select-none z-10 w-full h-full overflow-hidden"
       aria-hidden="true">
-      <svg class="w-full h-full stroke-slate-300/80" fill="none">
+      <svg class="w-full h-full" fill="none">
         <defs>
           <pattern id="diagonal-rail-woodpecker-left" width="14" height="14" patternUnits="userSpaceOnUse"
             patternTransform="rotate(-45)">
@@ -38,8 +38,9 @@
               Active Sessions
             </button>
 
-            <button type="button" (click)="activeTab.set('completed')" [class.border-blue-600]="activeTab() === 'completed'"
-              [class.text-blue-600]="activeTab() === 'completed'" [class.border-transparent]="activeTab() !== 'completed'"
+            <button type="button" (click)="activeTab.set('completed')"
+              [class.border-blue-600]="activeTab() === 'completed'" [class.text-blue-600]="activeTab() === 'completed'"
+              [class.border-transparent]="activeTab() !== 'completed'"
               [class.text-slate-500]="activeTab() !== 'completed'"
               class="px-3 pb-3.5 text-sm font-semibold border-b-2 cursor-pointer transition-colors whitespace-nowrap hover:text-slate-900 hover:border-slate-300">
               Complete Sessions
@@ -70,9 +71,9 @@
 
           <button
             class="inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-xl cursor-pointer border border-slate-200/90 text-slate-800 hover:text-slate-950 hover:bg-slate-100 active:bg-slate-200 active:scale-95 transition-all"
-            (click)="openCreateSessionDialog()"
-            title="Create Woodpecker session">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" class="size-5.5 text-slate-800">
+            (click)="openCreateSessionDialog()" title="Create Woodpecker session">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
+              stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" class="size-5.5 text-slate-800">
               <path d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
           </button>
@@ -82,41 +83,42 @@
         @if (activeTab() === 'active') {
         <section class="mb-12">
           @if (activeSessions().length === 0) {
-            @if (searchQuery()) {
-            <!-- Empty State for Search -->
-            <div
-              class="flex-1 flex flex-col items-center justify-center border-2 border-slate-200 rounded-4xl p-16 text-center">
-              <div class="w-16 h-16 bg-blue-600/5 rounded-full flex items-center justify-center mb-6 text-blue-600">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707.707M12 8a4 4 0 100 8 4 4 0 000-8z" />
+          @if (searchQuery()) {
+          <!-- Empty State for Search -->
+          <div
+            class="flex-1 flex flex-col items-center justify-center border-2 border-slate-200 rounded-4xl p-16 text-center">
+            <div class="w-16 h-16 bg-blue-600/5 rounded-full flex items-center justify-center mb-6 text-blue-600">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707.707M12 8a4 4 0 100 8 4 4 0 000-8z" />
+              </svg>
+            </div>
+            <h3 class="text-2xl mb-2">No matching sessions</h3>
+            <p class="text-gray-500 tracking-widest max-w-md mb-8">
+              No active sessions match "{{ searchQuery() }}".
+            </p>
+            <button
+              class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-slate-900 text-white font-medium text-[16px] leading-5 cursor-pointer"
+              (click)="clearSearch()">
+              Clear search
+            </button>
+          </div>
+          } @else {
+          <!-- Card-style Empty State inside 3-column Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <button type="button" (click)="openCreateSessionDialog()"
+              class="border-2 border-slate-200 hover:border-slate-400 hover:bg-slate-50/50 rounded-4xl p-6 min-h-[350px] flex items-center justify-center cursor-pointer transition-all group w-full text-left"
+              title="Create Woodpecker session">
+              <div
+                class="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 group-hover:bg-slate-200 group-hover:scale-105 group-hover:text-slate-900 transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
+                  stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" class="size-7">
+                  <path d="M12 4.5v15m7.5-7.5h-15" />
                 </svg>
               </div>
-              <h3 class="text-2xl mb-2">No matching sessions</h3>
-              <p class="text-gray-500 tracking-widest max-w-md mb-8">
-                No active sessions match "{{ searchQuery() }}".
-              </p>
-              <button class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-slate-900 text-white font-medium text-[16px] leading-5 cursor-pointer"
-                (click)="clearSearch()">
-                Clear search
-              </button>
-            </div>
-            } @else {
-            <!-- Card-style Empty State inside 3-column Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <button
-                type="button"
-                (click)="openCreateSessionDialog()"
-                class="border-2 border-slate-200 hover:border-slate-400 hover:bg-slate-50/50 rounded-4xl p-6 min-h-[350px] flex items-center justify-center cursor-pointer transition-all group w-full text-left"
-                title="Create Woodpecker session">
-                <div class="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 group-hover:bg-slate-200 group-hover:scale-105 group-hover:text-slate-900 transition-all">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" class="size-7">
-                    <path d="M12 4.5v15m7.5-7.5h-15" />
-                  </svg>
-                </div>
-              </button>
-            </div>
-            }
+            </button>
+          </div>
+          }
           } @else {
           <!-- Grid of Active Sessions -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -132,7 +134,8 @@
                     <h3 class="text-xl font-medium">{{ session.name }}</h3>
                   </div>
                   <button (click)="abandonSession(session.id, $event)"
-                    class="text-gray-500 hover:text-red-500 hover:underline cursor-pointer px-2" title="Abandon Session">
+                    class="text-gray-500 hover:text-red-500 hover:underline cursor-pointer px-2"
+                    title="Abandon Session">
                     Abandon session
                   </button>
                 </div>
@@ -207,7 +210,8 @@
             class="flex-1 flex flex-col items-center justify-center border-2 border-slate-200 rounded-4xl p-16 text-center">
             <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-6 text-slate-500">
               <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
               </svg>
             </div>
             @if (searchQuery()) {
@@ -215,7 +219,8 @@
             <p class="text-gray-500 tracking-widest max-w-md mb-8">
               No complete sessions match "{{ searchQuery() }}".
             </p>
-            <button class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-slate-900 text-white font-medium text-[16px] leading-5 cursor-pointer"
+            <button
+              class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-slate-900 text-white font-medium text-[16px] leading-5 cursor-pointer"
               (click)="clearSearch()">
               Clear search
             </button>
@@ -295,121 +300,122 @@
                   }
 
                   <!-- Render placeholders for uncompleted cycles -->
-                  @if (session.cycles && session.cycles.length < 4 && session.status !=='abandoned' ) {
-                  @for (cycleNum of getMissingCycles(session); track cycleNum) {
-                  <div
+                  @if (session.cycles && session.cycles.length < 4 && session.status !=='abandoned' ) { @for (cycleNum
+                    of getMissingCycles(session); track cycleNum) { <div
                     class="bg-slate-200/50 rounded-xl p-4 border border-dashed border-slate-200 flex flex-col items-center justify-center min-h-[110px] text-gray-500 text-xs">
                     Cycle {{ cycleNum }}
                     <span class="text-xs mt-1">Pending progression</span>
-                  </div>
-                  }
-                  }
                 </div>
+                }
+                }
               </div>
             </div>
-            }
           </div>
           }
-        </section>
-        }
-  
-  @if (sessionToAbandon(); as sessionId) {
-  <div class="fixed inset-0 flex items-center justify-center p-4 z-50" (click)="cancelAbandon()">
-    <!-- Modal Container -->
-    <div
-      class="border-2 border-slate-200 w-full max-w-md rounded-4xl border border-slate-200 p-8 relative flex flex-col gap-6 bg-white"
-      (click)="$event.stopPropagation()">
+      </div>
+      }
+      </section>
+      }
 
-      <!-- Warning Header -->
-      <div class="flex items-start gap-4">
-        <div>
-          <h3 class="text-xl font-semibold mb-2">Abandon session?</h3>
-          <p class="text-md text-gray-500">
-            Are you sure you want to abandon this Woodpecker training session? This cannot be undone, and all diagnostic
-            metrics for this session will be permanently archived.
-          </p>
+      @if (sessionToAbandon(); as sessionId) {
+      <div class="fixed inset-0 flex items-center justify-center p-4 z-50" (click)="cancelAbandon()">
+        <!-- Modal Container -->
+        <div
+          class="border-2 border-slate-200 w-full max-w-md rounded-4xl border border-slate-200 p-8 relative flex flex-col gap-6 bg-white"
+          (click)="$event.stopPropagation()">
+
+          <!-- Warning Header -->
+          <div class="flex items-start gap-4">
+            <div>
+              <h3 class="text-xl font-semibold mb-2">Abandon session?</h3>
+              <p class="text-md text-gray-500">
+                Are you sure you want to abandon this Woodpecker training session? This cannot be undone, and all
+                diagnostic
+                metrics for this session will be permanently archived.
+              </p>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex justify-end gap-3 pt-2">
+            <button
+              class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white/80 backdrop-blur-xs border border-slate-200 font-medium text-[16px] leading-5 hover:bg-slate-200 transition-all"
+              (click)="cancelAbandon()">
+              Cancel
+            </button>
+            <button
+              class="whitespace-nowrap flex items-center justify-center gap-2 px-5 py-2.5 text-md font-medium cursor-pointer bg-red-50 border-transparent rounded-full text-red-700 hover:bg-red-100 hover:text-red-800 transition-colors"
+              (click)="confirmAbandon(sessionId)">
+              Abandon Session
+            </button>
+          </div>
         </div>
       </div>
+      }
 
-      <!-- Action Buttons -->
-      <div class="flex justify-end gap-3 pt-2">
-        <button
-          class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white/80 backdrop-blur-xs border border-slate-200 font-medium text-[16px] leading-5 hover:bg-slate-200 transition-all"
-          (click)="cancelAbandon()">
-          Cancel
-        </button>
-        <button
-          class="whitespace-nowrap flex items-center justify-center gap-2 px-5 py-2.5 text-md font-medium cursor-pointer bg-red-50 border-transparent rounded-full text-red-700 hover:bg-red-100 hover:text-red-800 transition-colors"
-          (click)="confirmAbandon(sessionId)">
-          Abandon Session
-        </button>
-      </div>
-    </div>
-  </div>
-  }
+      @if (sessionToDelete(); as sessionId) {
+      <!-- Gorgeous Custom Confirm Delete Modal Backdrop -->
+      <div class="fixed inset-0 flex items-center justify-center p-4 z-50" (click)="cancelDelete()">
+        <!-- Modal Container -->
+        <div
+          class="border-2 border-slate-200 w-full max-w-md rounded-4xl border border-slate-200 p-8 relative flex flex-col gap-6"
+          (click)="$event.stopPropagation()">
 
-  @if (sessionToDelete(); as sessionId) {
-  <!-- Gorgeous Custom Confirm Delete Modal Backdrop -->
-  <div class="fixed inset-0 flex items-center justify-center p-4 z-50" (click)="cancelDelete()">
-    <!-- Modal Container -->
-    <div
-      class="border-2 border-slate-200 w-full max-w-md rounded-4xl border border-slate-200 p-8 relative flex flex-col gap-6"
-      (click)="$event.stopPropagation()">
+          <!-- Warning Header -->
+          <div class="flex items-start gap-4">
+            <div>
+              <h3 class="text-xl font-semibold mb-2">Delete session history?</h3>
+              <p class="text-md text-gray-500">
+                Are you sure you want to permanently delete this Woodpecker training history and diagnostics? This
+                action is
+                irreversible, and all performance metrics for this session will be lost forever.
+              </p>
+            </div>
+          </div>
 
-      <!-- Warning Header -->
-      <div class="flex items-start gap-4">
-        <div>
-          <h3 class="text-xl font-semibold mb-2">Delete session history?</h3>
-          <p class="text-md text-gray-500">
-            Are you sure you want to permanently delete this Woodpecker training history and diagnostics? This action is
-            irreversible, and all performance metrics for this session will be lost forever.
-          </p>
+          <!-- Action Buttons -->
+          <div class="flex justify-end gap-3 pt-2">
+            <button
+              class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white/80 backdrop-blur-xs border border-slate-200 font-medium text-[16px] leading-5 hover:bg-slate-200 transition-all"
+              (click)="cancelDelete()">
+              Cancel
+            </button>
+            <button
+              class="whitespace-nowrap flex items-center justify-center gap-2 px-5 py-2.5 text-md font-medium cursor-pointer bg-red-50 border-transparent rounded-full text-red-700 hover:bg-red-100 hover:text-red-800 transition-colors"
+              (click)="confirmDelete(sessionId)">
+              Delete Permanently
+            </button>
+          </div>
         </div>
       </div>
+      }
 
-      <!-- Action Buttons -->
-      <div class="flex justify-end gap-3 pt-2">
-        <button
-          class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white/80 backdrop-blur-xs border border-slate-200 font-medium text-[16px] leading-5 hover:bg-slate-200 transition-all"
-          (click)="cancelDelete()">
-          Cancel
-        </button>
-        <button
-          class="whitespace-nowrap flex items-center justify-center gap-2 px-5 py-2.5 text-md font-medium cursor-pointer bg-red-50 border-transparent rounded-full text-red-700 hover:bg-red-100 hover:text-red-800 transition-colors"
-          (click)="confirmDelete(sessionId)">
-          Delete Permanently
-        </button>
-      </div>
-    </div>
   </div>
-  }
 
-      </div>
+  <!-- BOTTOM SYSTEM TERMINATION BOUNDARY -->
+  <div class="structural-divider" aria-hidden="true">
+    <div class="structural-divider-line"></div>
+  </div>
 
-      <!-- BOTTOM SYSTEM TERMINATION BOUNDARY -->
-      <div class="structural-divider" aria-hidden="true">
-        <div class="structural-divider-line"></div>
-      </div>
+  </main>
 
-    </main>
+  <!-- COLUMN 3: RIGHT STRUCTURAL GUTTER RAIL (Architectural Diagonal Lines) -->
+  <aside
+    class="hidden md:block md:col-start-3 md:col-end-4 relative pointer-events-none select-none z-10 w-full h-full overflow-hidden"
+    aria-hidden="true">
+    <svg class="w-full h-full" fill="none">
+      <defs>
+        <pattern id="diagonal-rail-woodpecker-right" width="14" height="14" patternUnits="userSpaceOnUse"
+          patternTransform="rotate(-45)">
+          <line x1="0" y1="0" x2="0" y2="14" stroke-width="1.15" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#diagonal-rail-woodpecker-right)" />
+    </svg>
+  </aside>
 
-    <!-- COLUMN 3: RIGHT STRUCTURAL GUTTER RAIL (Architectural Diagonal Lines) -->
-    <aside
-      class="hidden md:block md:col-start-3 md:col-end-4 border-x border-slate-200/90 relative pointer-events-none select-none z-10 w-full h-full overflow-hidden"
-      aria-hidden="true">
-      <svg class="w-full h-full stroke-slate-300/80" fill="none">
-        <defs>
-          <pattern id="diagonal-rail-woodpecker-right" width="14" height="14" patternUnits="userSpaceOnUse"
-            patternTransform="rotate(-45)">
-            <line x1="0" y1="0" x2="0" y2="14" stroke-width="1.15" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#diagonal-rail-woodpecker-right)" />
-      </svg>
-    </aside>
+</div><!-- END 3-COLUMN STRUCTURAL LAYOUT -->
 
-  </div><!-- END 3-COLUMN STRUCTURAL LAYOUT -->
-
-  <!-- Custom Floating Cursor -->
-  <app-floating-cursor></app-floating-cursor>
+<!-- Custom Floating Cursor -->
+<app-floating-cursor></app-floating-cursor>
 </div>

@@ -26,6 +26,9 @@ import { HeroSectionComponent } from './components/hero-section/hero-section.com
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'flex-1 flex flex-col w-full',
+  },
 })
 export class HomeComponent implements OnInit, OnDestroy {
   public readonly presenceService = inject(PresenceService);
