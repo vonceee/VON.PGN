@@ -11,7 +11,6 @@ import {
   PLATFORM_ID,
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { AudioService } from '../../../../core/services/audio.service';
 
 @Component({
   selector: 'app-chess-clock',
@@ -51,7 +50,6 @@ export class ChessClockComponent implements OnDestroy {
   private running = false;
   private hasExpired = false;
   private hasWarnedLowTime = false;
-  private audioService = inject(AudioService);
   private platformId = inject(PLATFORM_ID);
 
   private storedTimeMs = 0;
@@ -128,7 +126,7 @@ export class ChessClockComponent implements OnDestroy {
 
       if (this.displayTime() <= 20000 && this.displayTime() > 0 && !this.hasWarnedLowTime && this.isActive()) {
         this.hasWarnedLowTime = true;
-        this.audioService.playLowTime();
+        
       }
 
       if (this.displayTime() <= 0 && !this.hasExpired) {

@@ -118,15 +118,6 @@ const PRIMARY_TAG_KEYS = new Set<string>([
             class="md:col-span-1 w-full"
           />
 
-          <!-- ECO -->
-          <app-text-input
-            id="metadata_eco"
-            label="ECO"
-            [(ngModel)]="tags['ECO']"
-            placeholder="e.g. E15"
-            class="md:col-span-1 w-full"
-          />
-
           <!-- Site -->
           <app-text-input
             id="metadata_site"
@@ -135,92 +126,6 @@ const PRIMARY_TAG_KEYS = new Set<string>([
             placeholder="e.g. London, ENG"
             class="md:col-span-1 w-full"
           />
-
-          <!-- Analysis Study Link Override -->
-          <app-text-input
-            id="metadata_studylink"
-            label="Analysis Study Link Override"
-            [(ngModel)]="tags['StudyLink']"
-            placeholder="e.g. 12 or https://vonchess.com/study/12"
-            class="md:col-span-4 w-full"
-          />
-
-          <!-- Additional / Custom Tags Section -->
-          <div class="md:col-span-4 mt-2">
-            <div class="flex items-center justify-between pb-2 border-b border-slate-100 mb-3">
-              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Additional Tags
-              </span>
-            </div>
-
-            @if (extraTagKeys.length > 0) {
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
-                @for (key of extraTagKeys; track key) {
-                  <div class="flex items-center gap-2">
-                    <app-text-input
-                      [id]="'extra_' + key"
-                      [label]="formatTagLabel(key)"
-                      [(ngModel)]="tags[key]"
-                      class="flex-1"
-                    />
-                    <button
-                      type="button"
-                      (click)="removeTag(key)"
-                      title="Remove Tag"
-                      class="p-2 text-slate-400 hover:text-red-500 transition-colors cursor-pointer shrink-0 mt-2"
-                    >
-                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                      </svg>
-                    </button>
-                  </div>
-                }
-              </div>
-            }
-
-            <!-- Add Tag Control (Lichess Style) -->
-            <div class="flex flex-wrap items-center gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
-              <div class="w-48 shrink-0">
-                <app-select
-                  label="Select Tag to Add"
-                  [items]="availableNewTagOptions"
-                  [(value)]="selectedNewTagType"
-                  class="w-full"
-                />
-              </div>
-
-              @if (selectedNewTagType === 'CUSTOM') {
-                <div class="w-40 shrink-0">
-                  <app-text-input
-                    id="custom_tag_name"
-                    label="Tag Name"
-                    [(ngModel)]="customTagName"
-                    placeholder="e.g. Source"
-                    class="w-full"
-                  />
-                </div>
-              }
-
-              <div class="flex-1 min-w-[140px]">
-                <app-text-input
-                  id="new_tag_value"
-                  label="Value"
-                  [(ngModel)]="newTagValue"
-                  placeholder="Tag Value"
-                  class="w-full"
-                />
-              </div>
-
-              <button
-                type="button"
-                (click)="addTag()"
-                [disabled]="!canAddTag()"
-                class="inline-flex items-center gap-1.5 px-4 py-2 mt-1 rounded-full bg-slate-900 text-white font-medium text-xs leading-4 cursor-pointer hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all shrink-0"
-              >
-                + Add
-              </button>
-            </div>
-          </div>
         </div>
       </div>
 

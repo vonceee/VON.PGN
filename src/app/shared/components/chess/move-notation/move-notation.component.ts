@@ -14,7 +14,6 @@ import {
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { MoveNode, GLYPH_MAPPING } from '../../../../core/models/study.model';
 import { buildTreeFromMoves, findNodeContext, findPathToFen } from '../../../../core/utils/chess-tree.utils';
-import { AudioService } from '../../../../core/services/audio.service';
 
 @Component({
   selector: 'app-move-notation',
@@ -98,7 +97,6 @@ import { AudioService } from '../../../../core/services/audio.service';
 })
 export class MoveNotationComponent {
   private platformId = inject(PLATFORM_ID);
-  private audioService = inject(AudioService);
   
   glyphMapping = GLYPH_MAPPING;
 
@@ -456,7 +454,7 @@ export class MoveNotationComponent {
           this.onMoveClick(parent);
         } else {
           this.navigate.emit(this.initialPly()); // Go to start
-          this.audioService.playNavigationSound();
+          
         }
         break;
       case 'ArrowRight':
@@ -472,35 +470,35 @@ export class MoveNotationComponent {
         if (hasMultiple) {
           event.preventDefault();
           this.selectedVariationIndex.update((i) => (i > 0 ? i - 1 : options.length - 1));
-          this.audioService.playNavigationSound();
+          
         } else {
           event.preventDefault();
           this.navigate.emit(this.initialPly());
-          this.audioService.playNavigationSound();
+          
         }
         break;
       case 'ArrowDown':
         if (hasMultiple) {
           event.preventDefault();
           this.selectedVariationIndex.update((i) => (i < options.length - 1 ? i + 1 : 0));
-          this.audioService.playNavigationSound();
+          
         } else {
           event.preventDefault();
           const tree = this.effectiveTree();
           this.navigate.emit(tree.length > 0 ? tree[tree.length - 1].ply : this.initialPly());
-          this.audioService.playNavigationSound();
+          
         }
         break;
       case 'Home':
         event.preventDefault();
         this.navigate.emit(this.initialPly());
-        this.audioService.playNavigationSound();
+        
         break;
       case 'End':
         event.preventDefault();
         const tree = this.effectiveTree();
         this.navigate.emit(tree.length > 0 ? tree[tree.length - 1].ply : this.initialPly());
-        this.audioService.playNavigationSound();
+        
         break;
     }
   }
@@ -544,7 +542,7 @@ export class MoveNotationComponent {
   onMoveClick(node: MoveNode) {
     this.navigate.emit(node.ply);
     this.nodeClicked.emit(node);
-    this.audioService.playMoveSound(node.san);
+    
   }
 
   onNavigateBack() {

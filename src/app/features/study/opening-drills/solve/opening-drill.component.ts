@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { StudyService } from '../../services/study.service';
 import { OpeningDrillProgressService } from '../services/opening-drill-progress.service';
-import { AudioService } from '../../../../core/services/audio.service';
 import { ToastService } from '../../../../core/services/toast.service';
 import { Study, StudyChapter, MoveNode } from '../../models/study.model';
 import { buildTreeFromMoves } from '../../../../core/utils/chess-tree.utils';
@@ -36,7 +35,6 @@ export class OpeningDrillComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private studyService = inject(StudyService);
   private drillProgressService = inject(OpeningDrillProgressService);
-  private audioService = inject(AudioService);
   private toastService = inject(ToastService);
   private platformId = inject(PLATFORM_ID);
 
@@ -359,7 +357,6 @@ export class OpeningDrillComponent implements OnInit, OnDestroy {
       // Path complete!
       this.drillStatusMessage.set('Variation completed successfully!');
       this.drillStatusClass.set('success');
-      this.audioService.playNotification();
 
       // Flash board border or show brief overlay, then load next variation path
       this.advanceTimer = setTimeout(() => {
@@ -392,7 +389,6 @@ export class OpeningDrillComponent implements OnInit, OnDestroy {
       this.opponentTimer = setTimeout(() => {
         console.log('[OpeningDrills] Opponent plays move:', nextMove.san, 'FEN:', nextMove.fen);
         this.boardFen.set(nextMove.fen);
-        this.audioService.playMoveSound(nextMove.san);
 
         // Log opponent's move
         this.movesDrilled.update(list => [...list, { san: nextMove.san, playedBy: 'opponent', correct: true }]);
@@ -443,7 +439,6 @@ export class OpeningDrillComponent implements OnInit, OnDestroy {
 
     if (isCorrect) {
       // Correct Move!
-      this.audioService.playMoveSound(playedSan);
       this.lastMistake.set(null);
 
       // Update board FEN explicitly to sync
@@ -458,7 +453,6 @@ export class OpeningDrillComponent implements OnInit, OnDestroy {
       this.checkNextTurn();
     } else {
       // Incorrect Move (Deviation)!
-      this.audioService.playNotification(); // Warn/notify sound
 
       // Log incorrect attempt
       this.movesDrilled.update(list => [...list, { san: playedSan, playedBy: 'student', correct: false }]);

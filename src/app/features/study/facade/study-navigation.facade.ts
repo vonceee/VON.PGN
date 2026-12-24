@@ -11,7 +11,6 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { StudyService } from '../services/study.service';
-import { AudioService } from '../../../core/services/audio.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { OpeningService } from '../../../core/services/opening.service';
@@ -40,7 +39,6 @@ export class StudyNavigationFacade {
   private authService = inject(AuthService);
   private platformId = inject(PLATFORM_ID);
   private ngZone = inject(NgZone);
-  private audioService = inject(AudioService);
   private destroyRef = inject(DestroyRef);
   private toastService = inject(ToastService);
   private openingService = inject(OpeningService);
@@ -541,7 +539,7 @@ export class StudyNavigationFacade {
     if (existingNode) {
       this.updateCurrentPosition(existingNode);
       this.remoteShapes.set([]);
-      this.audioService.playChessMove(move);
+      
 
       if (this.canEdit()) {
         this.studyService.emitNavigation(
@@ -591,7 +589,7 @@ export class StudyNavigationFacade {
 
       this.updateCurrentPosition(newNode);
       this.remoteShapes.set([]);
-      this.audioService.playChessMove(move);
+      
 
       if (this.canEdit()) {
         this.studyService.emitMove(
@@ -613,7 +611,7 @@ export class StudyNavigationFacade {
     if (this.studyService.isClassActive() && this.studyService.hasJoinedClass() && !this.studyService.hasBoardControl()) return;
     this.updateCurrentPosition(node);
     this.remoteShapes.set([]);
-    this.audioService.playMoveSound(node.san);
+    
     if (this.canEdit()) {
       this.studyService.emitNavigation(
         node.fen,
@@ -720,7 +718,7 @@ export class StudyNavigationFacade {
     if (node) {
       this.updateCurrentPosition(node);
       this.remoteShapes.set([]);
-      this.audioService.playMoveSound(node.san);
+      
       if (this.canEdit()) {
         this.studyService.emitNavigation(
           node.fen,
@@ -742,7 +740,7 @@ export class StudyNavigationFacade {
     } else if (this.currentNode()) {
       this.updateCurrentPosition(null);
       this.remoteShapes.set([]);
-      this.audioService.playNavigationSound();
+      
       if (this.canEdit()) {
         this.studyService.emitNavigation(
           this.currentChapter()?.initial_fen ||

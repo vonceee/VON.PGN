@@ -209,7 +209,6 @@ export class MobileMenuComponent {
       links: [
         { path: '/monikers', label: 'Player monikers' },
         { path: '/world-championships', label: 'World Championships' },
-        { path: '/tactics/guess', label: 'Guess the game' },
       ],
     },
     {

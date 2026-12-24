@@ -11,19 +11,11 @@
       }
       @if (chapterOptions().length > 0) {
       <div class="mt-3">
-        <app-select label="Start from chapter" [items]="chapterOptions()" [value]="currentChapterIndex()"
+        <app-select label="start from chapter" [items]="chapterOptions()" [value]="currentChapterIndex()"
           [disabled]="chapterOptions().length <= 1" (itemSelected)="onChapterSelected($event)" />
       </div>
       }
     </div>
-  </div>
-
-  <!-- Variations Readout -->
-  <div class="bg-slate-200 rounded-xl p-4 flex items-center justify-between relative">
-    <span class="text-xs text-gray-500">Variations</span>
-    <span class="text-2xl font-medium">
-      {{ currentPathIndex() + 1 }} <span class="text-gray-500 text-sm/6">/ {{ totalPaths() }}</span>
-    </span>
   </div>
 
   <!-- Chapter Progression bar -->

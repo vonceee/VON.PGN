@@ -12,7 +12,7 @@ import { provideIcons } from '@ng-icons/core';
 import { heroPlay } from '@ng-icons/heroicons/outline';
 
 import { FloatingCursorContainerDirective, FloatingCursorTriggerDirective } from '@shared/directives';
-import { FloatingCursorComponent, SelectComponent, SelectItem, TextInputComponent } from '@shared/ui';
+import { FloatingCursorComponent, SelectComponent, SelectItem } from '@shared/ui';
 
 @Component({
   selector: 'app-opening-drill-list',
@@ -26,7 +26,6 @@ import { FloatingCursorComponent, SelectComponent, SelectItem, TextInputComponen
     FloatingCursorTriggerDirective,
     FloatingCursorComponent,
     SelectComponent,
-    TextInputComponent,
   ],
   templateUrl: './opening_drill-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

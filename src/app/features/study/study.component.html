@@ -208,7 +208,7 @@
                 activeNode.preComments.length > 0);
 
                 @if (hasComments) {
-                <div class="space-y-2 text-sm text-slate-800 leading-relaxed font-sans">
+                <div class="space-y-2 text-sm text-slate-800 leading-relaxed font-sans text-justify">
                   @if (activeNode.preComments && activeNode.preComments.length > 0) {
                   @for (preComment of activeNode.preComments; track $index) {
                   <p>{{ preComment }}</p>
@@ -224,7 +224,7 @@
                 } @else if (facade.moveTree().length > 0 && facade.moveTree()[0].preComments &&
                 facade.moveTree()[0].preComments!.length > 0) {
                 <!-- Root position introductory commentary -->
-                <div class="space-y-2 text-sm text-slate-800 leading-relaxed font-sans">
+                <div class="space-y-2 text-sm text-slate-800 leading-relaxed font-sans text-justify">
                   @for (note of facade.moveTree()[0].preComments!; track $index) {
                   <p>{{ note }}</p>
                   }
@@ -256,6 +256,34 @@
                 [orientation]="facade.newChapterOrientation()"></app-board-editor>
               } @else {
               <div class="flex-1 flex flex-col relative min-h-0">
+                <!-- Dedicated Commentary Section (Fixed Height to Prevent Layout Shift) -->
+                <div class="h-36 py-3 pl-3 bg-amber-500/5 flex flex-col shrink-0 select-text">
+                  <div class="flex-1 min-h-0 overflow-y-auto pr-3 text-sm">
+                    @if (facade.currentNode(); as activeNode) {
+                    @if ((activeNode.comments && activeNode.comments.length > 0) || (activeNode.preComments &&
+                    activeNode.preComments.length > 0)) {
+                    <div class="lowercase">
+                      @if (activeNode.preComments && activeNode.preComments.length > 0) {
+                      <div class="py-0.5">
+                        {{ activeNode.preComments[0] }}
+                      </div>
+                      }
+                      @if (activeNode.comments && activeNode.comments.length > 0) {
+                      <div>
+                        {{ activeNode.comments[0] }}
+                      </div>
+                      }
+                    </div>
+                    }
+                    } @else if (facade.moveTree().length > 0 && facade.moveTree()[0].preComments &&
+                    facade.moveTree()[0].preComments!.length > 0) {
+                    <div>
+                      {{ facade.moveTree()[0].preComments![0] }}
+                    </div>
+                    }
+                  </div>
+                </div>
+
                 @if (!facade.isLecture() || facade.isOwner()) {
                 <app-move-notation class="flex-1 overflow-y-auto" layout="grid" [moveTree]="facade.moveTree()"
                   [currentFen]="facade.currentFen()" [currentPly]="facade.currentPly()"
@@ -275,39 +303,6 @@
                   <h3 class="font-mono text-xs font-semibold text-slate-900 tracking-wider uppercase mb-1.5">
                     Lecture Mode
                   </h3>
-                </div>
-                }
-
-                @if (facade.currentNode(); as activeNode) {
-                @if ((activeNode.comments && activeNode.comments.length > 0) || (activeNode.preComments &&
-                activeNode.preComments.length > 0)) {
-                <!-- Dedicated Commentary Section -->
-                <div
-                  class="p-3 bg-amber-500/5 flex flex-col shrink-0 select-text relative before:absolute before:top-0 before:h-px before:left-0 before:-right-[100vw] before:bg-slate-200/90 before:pointer-events-none">
-                  <div class="flex flex-col max-h-36 overflow-y-auto pr-1 text-sm text-slate-700">
-                    @if (activeNode.preComments && activeNode.preComments.length > 0) {
-                    <div class="py-0.5">
-                      {{ activeNode.preComments[0] }}
-                    </div>
-                    }
-                    @if (activeNode.comments && activeNode.comments.length > 0) {
-                    <div>
-                      {{ activeNode.comments[0] }}
-                    </div>
-                    }
-                  </div>
-                </div>
-                }
-                } @else if (facade.moveTree().length > 0 && facade.moveTree()[0].preComments &&
-                facade.moveTree()[0].preComments!.length > 0) {
-                <!-- Start Position Commentary Section (Introduction) -->
-                <div
-                  class="p-3 bg-amber-500/5 flex flex-col shrink-0 select-text relative before:absolute before:top-0 before:h-px before:left-0 before:-right-[100vw] before:bg-slate-200/90 before:pointer-events-none">
-                  <div class="flex flex-col max-h-36 overflow-y-auto pr-1 text-sm text-slate-700">
-                    <div>
-                      {{ facade.moveTree()[0].preComments![0] }}
-                    </div>
-                  </div>
                 </div>
                 }
 

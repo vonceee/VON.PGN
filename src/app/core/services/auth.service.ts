@@ -4,7 +4,6 @@ import { HttpClient } from '@angular/common/http';
 import { tap, catchError, map, of, finalize } from 'rxjs';
 import { Router } from '@angular/router';
 import { UserService } from './user.service';
-import { AudioService } from './audio.service';
 import { BoardThemeService } from './board-theme.service';
 import { environment } from '../../../environments/environment';
 
@@ -27,7 +26,6 @@ export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
   private userService = inject(UserService);
-  private audioService = inject(AudioService);
   private boardThemeService = inject(BoardThemeService);
   private platformId = inject(PLATFORM_ID);
 
@@ -91,10 +89,8 @@ export class AuthService {
       this.currentUser.set(cached);
       this.userService.currentUser.set(cached);
       if (cached.preferences?.soundEnabled !== undefined) {
-        this.audioService.soundEnabled.set(cached.preferences.soundEnabled);
       }
       if (cached.preferences?.soundTheme) {
-        this.audioService.soundTheme.set(cached.preferences.soundTheme as any);
       }
       if (cached.preferences?.boardStyle) {
         this.boardThemeService.boardTheme.set(cached.preferences.boardStyle as any);
@@ -110,10 +106,8 @@ export class AuthService {
           if (res && res.data) {
             this.currentUser.set(res.data);
             if (res.data.preferences?.soundEnabled !== undefined) {
-              this.audioService.soundEnabled.set(res.data.preferences.soundEnabled);
             }
             if (res.data.preferences?.soundTheme) {
-              this.audioService.soundTheme.set(res.data.preferences.soundTheme as any);
             }
             if (res.data.preferences?.boardStyle) {
               this.boardThemeService.boardTheme.set(res.data.preferences.boardStyle as any);

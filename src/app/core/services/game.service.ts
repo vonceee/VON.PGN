@@ -3,7 +3,6 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
 import { AuthService } from './auth.service';
-import { AudioService } from './audio.service';
 import { environment } from '../../../environments/environment';
 import { GameState, MovePlayedPayload, GameEndedPayload, GameSeek, RematchOfferedPayload, RematchAcceptedPayload, DrawOfferedPayload, DrawDeclinedPayload } from '../models/game.model';
 import { Subject, of, Observable } from 'rxjs';
@@ -17,7 +16,6 @@ export class GameService implements OnDestroy {
   private http = inject(HttpClient);
   private authService = inject(AuthService);
   private router = inject(Router);
-  private audioService = inject(AudioService);
   private platformId = inject(PLATFORM_ID);
 
   constructor() {
@@ -168,7 +166,6 @@ export class GameService implements OnDestroy {
             clearTimeout(this.botMatchTimeout);
             this.botMatchTimeout = null;
           }
-          this.audioService.playMatchFound();
           
           if (res.game) {
             // Instant load
@@ -189,7 +186,6 @@ export class GameService implements OnDestroy {
             clearTimeout(this.botMatchTimeout);
             this.botMatchTimeout = null;
           }
-          this.audioService.playMatchFound();
           this.myActiveGame.set(res.existing_game);
           this.gameState.set(res.existing_game);
           this.connectSocket();
@@ -436,7 +432,6 @@ export class GameService implements OnDestroy {
       .subscribe((res) => {
         if (!res) return;
         if (res.matched && res.game_id) {
-          this.audioService.playMatchFound();
           if (res.game) {
             const gameWithDefaults = this.applyGameDefaults(res.game);
             this.myActiveGame.set(gameWithDefaults);
@@ -449,7 +444,6 @@ export class GameService implements OnDestroy {
             this.loadGameAndNavigate(res.game_id);
           }
         } else if (res.game) {
-          this.audioService.playMatchFound();
           this.myActiveGame.set(res.game);
           this.gameState.set(res.game);
           this.connectSocket();
@@ -675,7 +669,7 @@ export class GameService implements OnDestroy {
           rating_change: data.rating_change || (data.white_rating_change !== undefined ? { white: data.white_rating_change, black: data.black_rating_change } : undefined)
         });
 
-      this.audioService.playBoardEnd();
+      
     });
 
     s.on('rematch_offered', (data: any) => {
@@ -888,7 +882,6 @@ export class GameService implements OnDestroy {
               this.botMatchTimeout = null;
             }
             this.isSearching.set(false);
-            this.audioService.playMatchFound();
             
             const gameWithDefaults = this.applyGameDefaults(res.game);
             this.myActiveGame.set(gameWithDefaults);

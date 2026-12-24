@@ -22,7 +22,6 @@ import {
 import { ChessBoardComponent } from '../../shared/components/chess/chess-board/chess-board.component';
 import { RoundService, ApiMove, ApiEnd } from './services/round.service';
 import { AuthService } from '../../core/services/auth.service';
-import { AudioService } from '../../core/services/audio.service';
 
 @Component({
   selector: 'app-game',
@@ -172,7 +171,6 @@ export class GameComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private auth = inject(AuthService);
-  private audio = inject(AudioService);
   private platformId = inject(PLATFORM_ID);
   readonly round = inject(RoundService);
 
@@ -284,7 +282,6 @@ export class GameComponent implements OnInit, OnDestroy {
 
   private onServerMove(o: ApiMove): void {
     this.moveHistory.update(h => [...h, o.san]);
-    this.audio.playChessMove({ san: o.san, flags: 'n' });
   }
 
   private onGameEnd(_o: ApiEnd): void {

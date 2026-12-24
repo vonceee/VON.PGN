@@ -32,7 +32,7 @@ export class SeoService {
     const url = config.url || BASE_URL;
     const type = config.type || 'website';
 
-    this.titleService.setTitle(fullTitle);
+    this.titleService.setTitle('\u2800');
 
     this.meta.updateTag({ name: 'description', content: config.description });
     this.meta.updateTag({ name: 'robots', content: 'index, follow' });

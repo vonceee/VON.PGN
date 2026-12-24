@@ -26,7 +26,6 @@ import { Chessground } from 'chessground';
 import { Api } from 'chessground/api';
 import { Config } from 'chessground/config';
 import { Key, MoveMetadata, Piece } from 'chessground/types';
-import { AudioService } from '../../../../core/services/audio.service';
 import { BoardThemeService } from '../../../../core/services/board-theme.service';
 
 @Component({
@@ -350,7 +349,6 @@ export class ChessBoardComponent implements AfterViewInit, OnChanges, OnDestroy 
   private isProgrammaticSet = false;
   private platformId = inject(PLATFORM_ID);
   private ngZone = inject(NgZone);
-  private audioService = inject(AudioService);
   private el = inject(ElementRef);
   private boardThemeService = inject(BoardThemeService);
 

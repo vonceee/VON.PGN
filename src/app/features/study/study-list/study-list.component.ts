@@ -19,7 +19,7 @@ import { heroBookOpen } from '@ng-icons/heroicons/outline';
 
 
 import { FloatingCursorContainerDirective, FloatingCursorTriggerDirective } from '@shared/directives';
-import { FloatingCursorComponent, TextInputComponent } from '@shared/ui';
+import { FloatingCursorComponent } from '@shared/ui';
 
 import { CapabilitiesService } from '../../../core/services/capabilities.service';
 
@@ -35,7 +35,6 @@ import { CapabilitiesService } from '../../../core/services/capabilities.service
     FloatingCursorContainerDirective,
     FloatingCursorTriggerDirective,
     FloatingCursorComponent,
-    TextInputComponent,
   ],
   templateUrl: './study-list.component.html',
   providers: [

@@ -14,7 +14,6 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Puzzle } from '../../../../features/tactics/models/tactics.model';
 import { Chess, Move } from '@von/chess';
 import { Config } from 'chessground/config';
-import { AudioService } from '../../../../core/services/audio.service';
 import { ChessBoardComponent } from '@shared/chess';
 
 @Component({
@@ -97,7 +96,6 @@ export class TacticsBoardComponent implements OnChanges, OnDestroy {
   isRevealing = false;
   private introTimeout: any;
 
-  private audioService = inject(AudioService);
   private platformId = inject(PLATFORM_ID);
 
   get isBrowser(): boolean {
@@ -173,7 +171,6 @@ export class TacticsBoardComponent implements OnChanges, OnDestroy {
 
   onBoardMove(event: { move: Move; fen: string }) {
     // Resume audio context on first move if needed
-    this.audioService.resume();
     if (this.gameMode && !this.exploreMode) return;
 
     const { move, fen } = event;
@@ -187,7 +184,6 @@ export class TacticsBoardComponent implements OnChanges, OnDestroy {
         });
 
         if (moveResult) {
-          this.audioService.playChessMove(moveResult);
           this.lastMove = [moveResult.from, moveResult.to];
           this.currentFen = this.chess.fen();
           if (this.gameMode) {
@@ -206,7 +202,7 @@ export class TacticsBoardComponent implements OnChanges, OnDestroy {
     }
 
     if (this.status !== 'playing') return;
-    this.audioService.playChessMove(move);
+    
     this.lastMove = [move.from, move.to];
 
     const expectedMove = this.solutionMoves[this.solutionPly];
@@ -343,7 +339,7 @@ export class TacticsBoardComponent implements OnChanges, OnDestroy {
     this.gamePly--;
     this.currentFen = this.chess.fen();
     this.syncLastMoveFromChess();
-    this.audioService.playNavigationSound();
+    
   }
 
   nextGameMove() {
@@ -353,7 +349,6 @@ export class TacticsBoardComponent implements OnChanges, OnDestroy {
     this.gamePly++;
     const moveResult = this.chess.move(move);
     if (moveResult) {
-      this.audioService.playMoveSound(moveResult.san || '');
       this.currentFen = this.chess.fen();
       this.syncLastMoveFromChess();
     }
@@ -384,7 +379,6 @@ export class TacticsBoardComponent implements OnChanges, OnDestroy {
     if (moveResult) {
       this.moveMade.emit(moveResult.san);
       this.lastMove = [moveResult.from, moveResult.to];
-      this.audioService.playChessMove(moveResult);
       this.currentFen = this.chess.fen();
       if (this.solutionPly === 1) {
         this.initialFen = this.currentFen;
@@ -421,7 +415,6 @@ export class TacticsBoardComponent implements OnChanges, OnDestroy {
       
       if (moveResult) {
         this.moveMade.emit(moveResult.san);
-        this.audioService.playMoveSound(moveResult.san);
         this.currentFen = this.chess.fen();
         setTimeout(playNextMove, 750);
       } else {

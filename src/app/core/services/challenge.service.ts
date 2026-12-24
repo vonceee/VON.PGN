@@ -1,7 +1,6 @@
 import { Injectable, inject, signal, effect, untracked } from '@angular/core';
 import { GameService } from './game.service';
 import { Challenge, ChallengeSettings } from '../models/game.model';
-import { AudioService } from './audio.service';
 import { Router } from '@angular/router';
 
 @Injectable({
@@ -9,7 +8,6 @@ import { Router } from '@angular/router';
 })
 export class ChallengeService {
   private gameService = inject(GameService);
-  private audioService = inject(AudioService);
   private router = inject(Router);
 
   incomingChallenges = signal<Challenge[]>([]);
@@ -28,7 +26,6 @@ export class ChallengeService {
 
           socket.on('challenge_offered', (challenge: Challenge) => {
             this.incomingChallenges.update(prev => [...prev, challenge]);
-            this.audioService.playNotification();
           });
 
           socket.on('challenge_issued', (challenge: Challenge) => {
@@ -38,7 +35,6 @@ export class ChallengeService {
           socket.on('challenge_accepted', (data: { challengeId: string, gameId: string }) => {
             this.incomingChallenges.update(prev => prev.filter(c => c.id !== data.challengeId));
             this.outgoingChallenges.update(prev => prev.filter(c => c.id !== data.challengeId));
-            this.audioService.playMatchFound();
             this.router.navigate(['/play', data.gameId]);
           });
 

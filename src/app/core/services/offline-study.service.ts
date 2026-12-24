@@ -184,7 +184,7 @@ export class OfflineStudyService implements StudyRepository {
               move_tree: game.nodes,
               shapes: [],
               order: idx,
-              pgn_tags: game.headers,
+              pgn_tags: this.filterImportedTags(game.headers),
               created_at: now,
               updated_at: now,
             }));
@@ -370,7 +370,7 @@ export class OfflineStudyService implements StudyRepository {
                 initialFen = first.initialFen;
                 moves = first.moves;
                 moveTree = first.nodes;
-                pgnTags = first.headers;
+                pgnTags = this.filterImportedTags(first.headers);
                 finalOrientation = first.orientation;
                 if (!name && first.name) {
                   name = first.name;
@@ -458,7 +458,7 @@ export class OfflineStudyService implements StudyRepository {
                 move_tree: game.nodes,
                 shapes: [],
                 order: insertIndex + idx,
-                pgn_tags: game.headers,
+                pgn_tags: this.filterImportedTags(game.headers),
                 created_at: now,
                 updated_at: now,
               });
@@ -637,5 +637,20 @@ export class OfflineStudyService implements StudyRepository {
 
   clearCache(): void {
     // No-op for IndexedDB
+  }
+
+  /**
+   * Keeps only player names and ratings from imported PGN headers.
+   */
+  private filterImportedTags(headers?: Record<string, string>): Record<string, string> {
+    if (!headers) return {};
+    const allowed = ['White', 'Black', 'WhiteElo', 'BlackElo'];
+    const filtered: Record<string, string> = {};
+    for (const key of allowed) {
+      if (headers[key]) {
+        filtered[key] = headers[key];
+      }
+    }
+    return filtered;
   }
 }
