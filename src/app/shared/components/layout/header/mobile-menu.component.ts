@@ -192,29 +192,15 @@ export class MobileMenuComponent {
       ],
     },
     {
-      title: 'Coaches',
-      links: [
-        { path: '/coaches', label: 'Coaches' },
-      ],
-    },
-    {
       title: 'Events',
       links: [
         { path: '/events', label: 'Tournaments' },
-        { path: '/pcap', label: 'PCAP League' },
       ],
     },
     {
       title: 'Museum',
       links: [
         { path: '/monikers', label: 'Player monikers' },
-        { path: '/world-championships', label: 'World Championships' },
-      ],
-    },
-    {
-      title: 'Blog',
-      links: [
-        { path: '/blog', label: 'Chess blogs' },
       ],
     },
   ];

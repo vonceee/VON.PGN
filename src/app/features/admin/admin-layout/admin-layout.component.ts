@@ -23,8 +23,7 @@ import { AuthService } from '../../../core/services/auth.service';
  * AdminLayoutComponent provides the primary shell for administrative dashboards and tools.
  * 
  * WHY: Adopts a clean, modern collapsible sidebar layout for VON.CHESS administration,
- *      providing access to core administrative routes (Dashboard, Users, Courses,
- *      World Championships, Coach Profiles, and Academy Enrollments).
+ *      providing access to core administrative routes (Dashboard, Users, and Courses).
  */
 @Component({
   selector: 'app-admin-layout',
@@ -126,18 +125,6 @@ export class AdminLayoutComponent implements OnInit {
     const url = this.router.url;
     if (url.includes('/admin/users')) {
       this.pageTitle.set('User Management');
-    } else if (url.includes('/admin/coaches')) {
-      this.pageTitle.set('Coach Management');
-    } else if (url.includes('/admin/coach/')) {
-      this.pageTitle.set('Coach Editor');
-    } else if (url.includes('/admin/academy-enrollments')) {
-      this.pageTitle.set('Academy Enrollments');
-    } else if (url.includes('/admin/world-championships-editor/new')) {
-      this.pageTitle.set('New Championship Matchup');
-    } else if (url.includes('/admin/world-championships-editor/')) {
-      this.pageTitle.set('Edit Championship Matchup');
-    } else if (url.includes('/admin/world-championships-editor')) {
-      this.pageTitle.set('World Championships');
     } else {
       this.pageTitle.set('Dashboard Overview');
     }

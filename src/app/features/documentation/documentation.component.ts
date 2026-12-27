@@ -34,8 +34,7 @@ export class DocumentationComponent {
       id: 'core-concepts',
       subtopics: [
         { title: 'Collaborative Studies', id: 'collaborative-studies' },
-        { title: 'Opening Drills', id: 'opening-drills' },
-        { title: 'World Championships Database', id: 'world-championships-database' }
+        { title: 'Opening Drills', id: 'opening-drills' }
       ]
     },
     {

@@ -86,7 +86,7 @@ export const routes: Routes = [
               title: 'Home',
               data: {
                 description:
-                  "vonchess is your online chess platform — learn openings, solve tactics, find coaches, and join tournaments.",
+                  "vonchess is your online chess platform — learn openings, solve tactics, and join tournaments.",
               },
               resolve: { seo: seoResolver },
             }),
@@ -97,7 +97,7 @@ export const routes: Routes = [
         title: 'Home',
         data: {
           description:
-            "vonchess is your online chess platform — learn openings, solve tactics, find coaches, and join tournaments.",
+            "vonchess is your online chess platform — learn openings, solve tactics, and join tournaments.",
         },
         resolve: { seo: seoResolver },
       },
@@ -165,40 +165,6 @@ export const routes: Routes = [
         resolve: { seo: seoResolver },
       },
       {
-        path: 'blog',
-        loadComponent: () =>
-          import('./features/blog/blog-list/blog-list.component').then((m) => m.BlogListComponent),
-        title: 'Blog',
-        data: { description: 'Read chess articles, tutorials, and community blogs.' },
-        resolve: { seo: seoResolver },
-      },
-      {
-        path: 'blog/new',
-        loadComponent: () =>
-          import('./features/blog/blog-editor/blog-editor.component').then((m) => m.BlogEditorComponent),
-        canActivate: [adminGuard],
-        title: 'Create Blog',
-        data: { description: 'Write a new blog post.' },
-        resolve: { seo: seoResolver },
-      },
-      {
-        path: 'blog/:slug',
-        loadComponent: () =>
-          import('./features/blog/blog-detail/blog-detail.component').then((m) => m.BlogDetailComponent),
-        title: 'Blog Post',
-        data: { description: 'Read this blog post on Vonchess.' },
-        resolve: { seo: seoResolver },
-      },
-      {
-        path: 'blog/:slug/edit',
-        loadComponent: () =>
-          import('./features/blog/blog-editor/blog-editor.component').then((m) => m.BlogEditorComponent),
-        canActivate: [adminGuard],
-        title: 'Edit Blog',
-        data: { description: 'Edit your blog post.' },
-        resolve: { seo: seoResolver },
-      },
-      {
         path: 'monikers',
         loadComponent: () =>
           import('./features/monikers/monikers.component').then((m) => m.MonikersComponent),
@@ -209,75 +175,6 @@ export const routes: Routes = [
       {
         path: 'moniker',
         redirectTo: 'monikers',
-        pathMatch: 'full',
-      },
-      {
-        path: 'pcap',
-        loadComponent: () =>
-          import('./features/pcap/pcap.component').then((m) => m.PcapComponent),
-        title: 'PCAP League',
-        data: {
-          description:
-            'Follow the Professional Chess Association of the Philippines (PCAP) teams, live matches, rosters, and conference standings.',
-        },
-        resolve: { seo: seoResolver },
-      },
-      {
-        path: 'pcap/game/:matchId/:boardNumber/:type',
-        loadComponent: () =>
-          import('./features/pcap/pcap-game-viewer/pcap-game-viewer.component').then(
-            (m) => m.PcapGameViewerComponent
-          ),
-        title: 'PCAP Game Viewer',
-        data: {
-          description:
-            'Interactive PGN viewer for PCAP League Blitz and Rapid games.',
-        },
-        resolve: { seo: seoResolver },
-      },
-      {
-        path: 'world-championships',
-        loadComponent: () =>
-          import('./features/world-championships/world-championships.component').then(
-            (m) => m.WorldChampionshipsComponent,
-          ),
-        title: 'World Chess Championships',
-        data: {
-          description:
-            'Explore all World Chess Championship matchups from 1886 to present, complete with scores, venues, key highlights, and interactive studies.',
-        },
-        resolve: { seo: seoResolver },
-      },
-      {
-        path: 'world-championships/editor',
-        redirectTo: 'admin/world-championships-editor',
-        pathMatch: 'full',
-      },
-      {
-        path: 'world-championships/editor/:id',
-        redirectTo: 'admin/world-championships-editor/:id',
-      },
-      {
-        path: 'world-championships/:id',
-        loadComponent: () =>
-          import('./features/world-championships/matchup-detail/matchup-detail.component').then(
-            (m) => m.MatchupDetailComponent,
-          ),
-        title: 'World Chess Championship Matchup',
-        data: {
-          description:
-            'Interactive analysis and editorial story of the historic World Chess Championship matchup.',
-        },
-        resolve: { seo: seoResolver },
-      },
-      {
-        path: 'wcc',
-        redirectTo: 'world-championships',
-        pathMatch: 'full',
-      },
-      {
-        path: 'wcc/:id',
-        redirectTo: 'world-championships/:id',
         pathMatch: 'full',
       },
       {
@@ -473,14 +370,6 @@ export const routes: Routes = [
         path: 'explorer',
         redirectTo: 'study',
         pathMatch: 'full',
-      },
-      {
-        path: 'coaches',
-        loadChildren: () =>
-          import('./features/coaches/coaches.routes').then((m) => m.COACHES_ROUTES),
-        title: 'Coaches',
-        data: { description: 'Browse and connect with verified chess coaches on vonchess.' },
-        resolve: { seo: seoResolver },
       },
       {
         path: 'events',

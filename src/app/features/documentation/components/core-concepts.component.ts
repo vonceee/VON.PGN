@@ -12,8 +12,8 @@ import { RouterModule } from '@angular/router';
     </h2>
     <div class="prose prose-slate max-w-none text-gray-500">
       <p class="text-lg leading-relaxed mb-6">
-        Learn about the core features that power the vonchess ecosystem, including collaborative studies, opening
-        drills, and our historical database.
+        Learn about the core features that power the vonchess ecosystem, including collaborative studies and opening
+        drills.
       </p>
 
       <div class="space-y-8 my-8">
@@ -32,16 +32,6 @@ import { RouterModule } from '@angular/router';
             Build muscle memory for your opening repertoire. In the <a routerLink="/study/drills"
               class="text-blue-600 underline">Drills section</a>, you can practice your white and black repertoires.
             The system simulates computer responses based on your loaded moves to test your knowledge.
-          </p>
-        </div>
-
-        <div id="world-championships-database" class="border-l-4 border-blue-600 pl-6 py-1">
-          <h3 class="text-xl font-semibold text-slate-900 mb-2">World championships database</h3>
-          <p class="text-sm leading-relaxed text-gray-500">
-            Access every game played in FIDE World Chess Championships from 1886 to the present. You can view
-            tournament statistics, venues, and dive directly into interactive boards for any historic matchup
-            under the <a routerLink="/world-championships" class="text-blue-600 underline">World Championships
-              archive</a>.
           </p>
         </div>
       </div>

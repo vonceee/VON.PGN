@@ -1,4 +1,4 @@
-<div appFloatingCursorContainer class="px-4 md:px-16 py-8 relative max-w-7xl mx-auto">
+<div class="px-4 md:px-16 py-8 relative max-w-7xl mx-auto">
 
   <!-- Standardized Page Header (Inline) -->
   <header class="mb-6">
@@ -44,8 +44,8 @@
 
     <!-- Featured Player Card: Spans 2 columns on md/lg, horizontal split layout -->
     @if (item.featured) {
-    <div (click)="openBlog(item.blogSlug)" appFloatingCursorTrigger="Read more" cursorIcon="heroBookOpen"
-      class="md:col-span-2 group relative p-[1.5px] bg-white/10 hover:bg-white/30 transition-all duration-300 octagon-clip flex flex-col min-h-[220px] cursor-none cursor-pointer">
+    <div
+      class="md:col-span-2 group relative p-[1.5px] bg-white/10 hover:bg-white/30 transition-all duration-300 octagon-clip flex flex-col min-h-[220px]">
 
       <article
         class="bg-slate-900 text-white octagon-clip p-6 flex flex-col sm:flex-row gap-6 justify-between h-full w-full overflow-hidden relative">
@@ -95,8 +95,8 @@
 
     <!-- Standard Player Card: Spans 1 column, vertical block layout -->
     @else {
-    <div (click)="openBlog(item.blogSlug)" appFloatingCursorTrigger="Read more" cursorIcon="heroBookOpen"
-      class="col-span-1 group relative p-[1.5px] bg-white/10 hover:bg-white/30 transition-all duration-300 octagon-clip flex flex-col min-h-[300px] cursor-none cursor-pointer">
+    <div
+      class="col-span-1 group relative p-[1.5px] bg-white/10 hover:bg-white/30 transition-all duration-300 octagon-clip flex flex-col min-h-[300px]">
 
       <article
         class="bg-slate-900 text-white octagon-clip p-6 flex flex-col justify-between h-full w-full overflow-hidden relative">
@@ -163,7 +163,4 @@
     </button>
   </div>
   }
-
-  <!-- Floating Cursor -->
-  <app-floating-cursor></app-floating-cursor>
 </div>

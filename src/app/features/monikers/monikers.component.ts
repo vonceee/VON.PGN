@@ -1,12 +1,9 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 import { MonikerService } from '../../core/services/moniker.service';
 import { PlayerMoniker } from '../../core/models/moniker.model';
-import { FloatingCursorContainerDirective, FloatingCursorTriggerDirective } from '@shared/directives';
 import {
-  FloatingCursorComponent,
   TextInputComponent,
   SelectComponent,
   SelectItem,
@@ -30,9 +27,6 @@ import {
   imports: [
     CommonModule,
     FormsModule,
-    FloatingCursorContainerDirective,
-    FloatingCursorTriggerDirective,
-    FloatingCursorComponent,
     TextInputComponent,
     SelectComponent,
   ],
@@ -55,7 +49,6 @@ import {
 })
 export class MonikersComponent {
   private monikerService = inject(MonikerService);
-  private router = inject(Router);
 
   searchQuery = signal<string>('');
   selectedCategory = signal<string>('All');
@@ -123,10 +116,6 @@ export class MonikersComponent {
       .join('')
       .substring(0, 2)
       .toUpperCase();
-  }
-
-  openBlog(blogSlug: string) {
-    this.router.navigate(['/blog', blogSlug], { queryParams: { from: 'monikers' } });
   }
 
   getCategoryIcon(category?: string): string {

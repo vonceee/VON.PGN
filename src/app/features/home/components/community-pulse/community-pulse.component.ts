@@ -15,7 +15,7 @@ import { CreatorActivityFeedComponent } from '../creator-activity-feed/creator-a
 
 /**
  * Dedicated Community Pulse & Live Creator Activity Section.
- * Showcases live studies, blogs, and tournaments without obstructing the hero 3D scene.
+ * Showcases live studies and tournaments without obstructing the hero 3D scene.
  */
 @Component({
   selector: 'app-community-pulse',
@@ -45,7 +45,7 @@ import { CreatorActivityFeedComponent } from '../creator-activity-feed/creator-a
           <span class="font-semibold text-blue-600">Creator Activity</span>
         </h2>
         <p class="text-slate-500 text-sm sm:text-base leading-relaxed">
-          Discover newly published opening studies, analysis blogs, and upcoming tournaments scheduled across the VON.CHESS creator community.
+          Discover newly published opening studies and upcoming tournaments scheduled across the VON.CHESS creator community.
         </p>
       </div>
 

@@ -10,7 +10,6 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   const publicPaths = [
     '/activity-logs',
-    '/pcap',
   ];
 
   const relativeUrl = req.url.replace(environment.apiUrl, '');

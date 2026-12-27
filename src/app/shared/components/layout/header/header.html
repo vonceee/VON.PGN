@@ -56,21 +56,8 @@
           class="px-4 py-2 hover:bg-slate-100 text-slate-700 hover:text-slate-900 flex items-center group/item transition-colors">
           <span class="text-sm font-medium">Monikers</span>
         </a>
-        <a routerLink="/world-championships" routerLinkActive="bg-blue-50/60 text-blue-600 font-semibold"
-          [routerLinkActiveOptions]="{ exact: true }"
-          class="px-4 py-2 hover:bg-slate-100 text-slate-700 hover:text-slate-900 flex items-center group/item transition-colors">
-          <span class="text-sm font-medium">WC</span>
-        </a>
       </div>
     </div>
-
-    <!-- PCAP League Direct Link -->
-    <a routerLink="/pcap" routerLinkActive #pcapActive="routerLinkActive" [routerLinkActiveOptions]="{ exact: false }"
-      [class.bg-slate-200]="pcapActive.isActive"
-      class="relative flex items-center gap-1.5 cursor-pointer text-sm/6 lg:text-base px-2 py-1 rounded-md hover:bg-slate-200 transition-colors">
-      <span>PCAP League</span>
-      <span class="text-[10px] px-1.5 py-0.5 rounded-full text-blue-600 font-bold uppercase leading-none">Pro</span>
-    </a>
 
     <!-- More Dropdown -->
     <div class="group relative" routerLinkActive #moreActive="routerLinkActive"
@@ -88,20 +75,10 @@
           class="px-4 py-2 hover:bg-slate-100 text-slate-700 hover:text-slate-900 flex items-center group/item transition-colors">
           <span class="text-sm font-medium">Academy</span>
         </a>
-        <a routerLink="/coaches" routerLinkActive="bg-blue-50/60 text-blue-600 font-semibold"
-          [routerLinkActiveOptions]="{ exact: true }"
-          class="px-4 py-2 hover:bg-slate-100 text-slate-700 hover:text-slate-900 flex items-center group/item transition-colors">
-          <span class="text-sm font-medium">Coaches</span>
-        </a>
         <a routerLink="/events" routerLinkActive="bg-blue-50/60 text-blue-600 font-semibold"
           [routerLinkActiveOptions]="{ exact: true }"
           class="px-4 py-2 hover:bg-slate-100 text-slate-700 hover:text-slate-900 flex items-center group/item transition-colors">
           <span class="text-sm font-medium">Events</span>
-        </a>
-        <a routerLink="/blog" routerLinkActive="bg-blue-50/60 text-blue-600 font-semibold"
-          [routerLinkActiveOptions]="{ exact: true }"
-          class="px-4 py-2 hover:bg-slate-100 text-slate-700 hover:text-slate-900 flex items-center group/item transition-colors">
-          <span class="text-sm font-medium">Blog</span>
         </a>
       </div>
     </div>

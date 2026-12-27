@@ -1,22 +1,15 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { CoachService } from '../coaches/services/coach.service';
-import { AcademyEnrollmentFormComponent } from './components/enrollment-form/enrollment-form';
 
 @Component({
   selector: 'app-academy',
   standalone: true,
-  imports: [CommonModule, RouterModule, AcademyEnrollmentFormComponent],
+  imports: [CommonModule, RouterModule],
   templateUrl: './academy.html',
   styleUrl: './academy.css',
 })
 export class AcademyComponent {
-  private coachService = inject(CoachService);
-
-  academyInstructors = computed(() => {
-    return this.coachService.coaches().filter(coach => coach.isAcademyInstructor);
-  });
   activeWeek = signal(1);
   activeFaq = signal<number | null>(null);
 
@@ -25,13 +18,6 @@ export class AcademyComponent {
       this.activeFaq.set(null);
     } else {
       this.activeFaq.set(index);
-    }
-  }
-
-  scrollToEnrollment() {
-    const element = document.getElementById('enrollment-section');
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
     }
   }
 

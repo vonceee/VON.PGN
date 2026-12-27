@@ -33,19 +33,6 @@ export class AdminService {
   }
 
 
-  // Academy Enrollments
-  getAcademyEnrollments(params: any = {}): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/academy/enrollments`, { params });
-  }
-
-  updateAcademyEnrollmentStatus(id: number, status: string): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/academy/enrollments/${id}`, { status });
-  }
-
-  deleteAcademyEnrollment(id: number): Observable<any> {
-    return this.http.delete<any>(`${this.apiUrl}/academy/enrollments/${id}`);
-  }
-
   getUsers(params: any = {}): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/users`, { params });
   }

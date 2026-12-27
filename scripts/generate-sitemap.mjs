@@ -11,11 +11,6 @@ const DIST_DIR = path.join(__dirname, '../dist/von-pgn/browser');
 
 const routes = [
   { path: '', priority: 1.0, changefreq: 'daily' },
-  { path: 'pcap', priority: 0.9, changefreq: 'daily' },
-  { path: 'pcap?tab=teams', priority: 0.8, changefreq: 'weekly' },
-  { path: 'pcap?tab=matches', priority: 0.8, changefreq: 'daily' },
-  { path: 'pcap?tab=standings', priority: 0.8, changefreq: 'daily' },
-  { path: 'pcap?tab=stats', priority: 0.7, changefreq: 'weekly' },
   { path: 'tactics', priority: 0.9, changefreq: 'daily' },
   { path: 'tactics/leaderboard', priority: 0.7, changefreq: 'weekly' },
   { path: 'explorer', priority: 0.8, changefreq: 'weekly' },

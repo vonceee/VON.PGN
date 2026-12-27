@@ -14,7 +14,7 @@ export interface SeoConfig {
 }
 
 const SITE_NAME = 'vonchess';
-const DEFAULT_IMAGE = 'https://vonchess.net/assets/pcap/pcap-logo.webp';
+const DEFAULT_IMAGE = 'https://vonchess.net/assets/images/VON-PGN_ICON.svg';
 const BASE_URL = 'https://vonchess.net';
 
 @Injectable({
