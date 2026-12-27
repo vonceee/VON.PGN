@@ -5,8 +5,6 @@ import { UserService } from '../../core/services/user.service';
 import { ToastService } from '../../core/services/toast.service';
 import { FlagIconComponent } from '@shared/ui';
 import { StudyService, Study } from '../study';
-import { TournamentService } from '../../core/services/tournament.service';
-import { Tournament } from '../../core/models/tournament.model';
 import { FollowModalComponent } from './components/follow-modal/follow-modal.component';
 
 @Component({
@@ -20,13 +18,9 @@ export class ProfileComponent implements OnInit {
   private toastService = inject(ToastService);
   private route = inject(ActivatedRoute);
   private studyService = inject(StudyService);
-  private tournamentService = inject(TournamentService);
 
   studies = signal<Study[]>([]);
-  tournaments = signal<Tournament[]>([]);
   loadingStudies = signal(true);
-  loadingBookmarks = signal(true);
-  removingId = signal<string | null>(null);
 
   user = this.userService.currentUser;
 
@@ -46,7 +40,6 @@ export class ProfileComponent implements OnInit {
   ngOnInit() {
     this.userService.loadMyProfile().subscribe();
     this.loadStudies();
-    this.loadBookmarks();
   }
 
   openFollowModal(tab: 'followers' | 'following') {
@@ -75,36 +68,6 @@ export class ProfileComponent implements OnInit {
       },
       error: () => {
         this.loadingStudies.set(false);
-      }
-    });
-  }
-
-  private loadBookmarks() {
-    this.loadingBookmarks.set(true);
-    this.tournamentService.getBookmarkedTournaments().subscribe({
-      next: (data) => {
-        this.tournaments.set(Array.isArray(data) ? data.slice(0, 3) : []);
-        this.loadingBookmarks.set(false);
-      },
-      error: () => {
-        this.loadingBookmarks.set(false);
-      }
-    });
-  }
-
-  removeBookmark(tournament: Tournament) {
-    if (this.removingId()) return;
-
-    this.removingId.set(tournament.id);
-    this.tournamentService.toggleBookmark(tournament.id).subscribe({
-      next: () => {
-        this.tournaments.update(list => list.filter(t => t.id !== tournament.id));
-        this.removingId.set(null);
-        this.toastService.show('Bookmark removed', 'success');
-      },
-      error: () => {
-        this.removingId.set(null);
-        this.toastService.show('Failed to remove bookmark', 'error');
       }
     });
   }

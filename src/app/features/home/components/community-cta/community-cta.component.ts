@@ -7,7 +7,6 @@ import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import {
   heroPlay,
   heroCheck,
-  heroTrophy,
 } from '@ng-icons/heroicons/outline';
 
 /**
@@ -22,7 +21,6 @@ import {
     provideIcons({
       heroPlay,
       heroCheck,
-      heroTrophy,
     }),
   ],
   template: `
@@ -45,7 +43,7 @@ import {
           </h2>
 
           <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-8">
-            Join thousands of serious chess players using modern repertoire trees, neural engine evaluations, and competitive live events.
+            Join thousands of serious chess players using modern repertoire trees, neural engine evaluations, and collaborative studies.
           </p>
 
           <!-- Core Feature Badges -->
@@ -64,18 +62,12 @@ import {
             </div>
           </div>
 
-          <!-- Dual Action Buttons -->
+          <!-- Action Button -->
           <div class="flex flex-wrap items-center justify-center gap-3.5">
             <a routerLink="/study"
               class="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-blue-600 hover:bg-blue-500 text-white font-medium text-base transition-all shadow-xl shadow-blue-600/30 active:scale-95">
               <span>Start studying now</span>
               <ng-icon name="heroPlay" size="1.1rem"></ng-icon>
-            </a>
-
-            <a routerLink="/events"
-              class="inline-flex items-center gap-2 px-6 py-4 rounded-full bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/20 text-white font-medium text-base transition-all active:scale-95">
-              <span>Browse tournaments</span>
-              <ng-icon name="heroTrophy" size="1.1rem" class="text-slate-300"></ng-icon>
             </a>
           </div>
         </div>

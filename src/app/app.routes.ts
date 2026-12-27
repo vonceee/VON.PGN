@@ -4,7 +4,6 @@ import { SeoService } from './core/services/seo.service';
 import { authGuard } from './core/guards/auth-guard';
 import { adminGuard } from './core/guards/admin.guard';
 import { HomeComponent } from './features/home/home.component';
-import { TournamentsComponent } from './features/tournaments/tournaments.component';
 import { MainLayoutComponent } from '@shared/layout';
 import { environment } from '../environments/environment';
 
@@ -102,11 +101,6 @@ export const routes: Routes = [
         resolve: { seo: seoResolver },
       },
       {
-        path: 'tv',
-        redirectTo: 'study',
-        pathMatch: 'full',
-      },
-      {
         path: 'profile',
         loadComponent: () =>
           import('./features/profile/profile.component').then((m) => m.ProfileComponent),
@@ -165,147 +159,9 @@ export const routes: Routes = [
         resolve: { seo: seoResolver },
       },
       {
-        path: 'monikers',
-        loadComponent: () =>
-          import('./features/monikers/monikers.component').then((m) => m.MonikersComponent),
-        title: 'Player Monikers',
-        data: { description: 'Explore famous nicknames, titles, and epithets of legendary chess grandmasters.' },
-        resolve: { seo: seoResolver },
-      },
-      {
         path: 'moniker',
         redirectTo: 'monikers',
         pathMatch: 'full',
-      },
-      {
-        path: 'documentation',
-        loadComponent: () =>
-          import('./features/documentation/documentation.component').then(
-            (m) => m.DocumentationComponent,
-          ),
-        title: 'Docs',
-        data: { description: 'vonchess documentation — guides, FAQs, and platform information.' },
-        resolve: { seo: seoResolver },
-        children: [
-          { path: '', redirectTo: 'getting-started', pathMatch: 'full' },
-          {
-            path: 'getting-started',
-            loadComponent: () =>
-              import('./features/documentation/components/getting-started.component').then(
-                (m) => m.GettingStartedComponent,
-              ),
-          },
-          {
-            path: 'core-concepts',
-            loadComponent: () =>
-              import('./features/documentation/components/core-concepts.component').then(
-                (m) => m.CoreConceptsComponent,
-              ),
-          },
-          {
-            path: 'account-management',
-            loadComponent: () =>
-              import('./features/documentation/components/account-management.component').then(
-                (m) => m.AccountManagementComponent,
-              ),
-          },
-          {
-            path: 'service-downtime',
-            loadComponent: () =>
-              import('./features/documentation/components/service-downtime.component').then(
-                (m) => m.ServiceDowntimeComponent,
-              ),
-          },
-          {
-            path: 'api-reference',
-            loadComponent: () =>
-              import('./features/documentation/components/api-reference.component').then(
-                (m) => m.ApiReferenceComponent,
-              ),
-          },
-          {
-            path: 'layout-architecture',
-            loadComponent: () =>
-              import('./features/documentation/components/layout-architecture.component').then(
-                (m) => m.LayoutArchitectureComponent,
-              ),
-          },
-          {
-            path: 'ui-components',
-            loadComponent: () =>
-              import('./features/documentation/components/ui-components.component').then(
-                (m) => m.UiComponentsComponent,
-              ),
-          },
-        ]
-      },
-      {
-        path: 'privacy-policy',
-        loadComponent: () =>
-          import('./features/privacy-policy/privacy-policy.component').then(
-            (m) => m.PrivacyPolicyComponent,
-          ),
-        title: 'Privacy',
-        data: {
-          description:
-            'Read the vonchess privacy policy — how we collect, use, and protect your data.',
-        },
-        resolve: { seo: seoResolver },
-      },
-      {
-        path: 'terms-of-service',
-        loadComponent: () =>
-          import('./features/terms-of-service/terms-of-service.component').then(
-            (m) => m.TermsOfServiceComponent,
-          ),
-        title: 'Terms',
-        data: {
-          description: 'vonchess terms of service — rules and guidelines for using our platform.',
-        },
-        resolve: { seo: seoResolver },
-      },
-      {
-        path: 'cookie-policy',
-        loadComponent: () =>
-          import('./features/cookie-policy/cookie-policy.component').then(
-            (m) => m.CookiePolicyComponent,
-          ),
-        title: 'Cookies',
-        data: {
-          description: 'vonchess cookie policy — how and why we use cookies on our platform.',
-        },
-        resolve: { seo: seoResolver },
-      },
-      {
-        path: 'whats-new',
-        loadComponent: () =>
-          import('./features/whats-new/whats-new.component').then((m) => m.WhatsNewComponent),
-        title: "What's New",
-        data: {
-          description:
-            "Changelog and release notes for vonchess — see what's been added, improved, and fixed.",
-        },
-        resolve: { seo: seoResolver },
-      },
-      {
-        path: 'contact',
-        loadComponent: () =>
-          import('./features/contact/contact.component').then((m) => m.ContactComponent),
-        title: 'Contact',
-        data: {
-          description: 'Get in touch with the vonchess team — questions, feedback, and support.',
-        },
-        resolve: { seo: seoResolver },
-      },
-      {
-        path: 'academy',
-        loadComponent: () => import('./features/academy/academy').then((m) => m.AcademyComponent),
-        title: 'Academy',
-        data: {
-          description:
-            'Join Vonchess Academy — a structured 5-week chess program for beginners to intermediates.',
-        },
-        resolve: { seo: seoResolver },
       },
       {
         path: 'tactics',
@@ -372,81 +228,10 @@ export const routes: Routes = [
         pathMatch: 'full',
       },
       {
-        path: 'events',
-        component: TournamentsComponent,
-        title: 'Events',
-        data: {
-          description: 'Browse upcoming, ongoing, and past chess events worldwide.',
-        },
-        resolve: { seo: seoResolver },
-      },
-      {
-        path: 'arena',
-        redirectTo: 'events',
-        pathMatch: 'full',
-      },
-      {
-        path: 'events/:id',
-        loadComponent: () =>
-          import('./features/tournaments/tournament-detail/tournament-detail.component').then(
-            (m) => m.TournamentDetailComponent,
-          ),
-        title: 'Event',
-        data: {
-          description: 'View event details, schedule, prizes, standings, and registration info.',
-        },
-        resolve: { seo: seoResolver },
-      },
-      {
-        path: 'events/:id/arena',
-        redirectTo: 'events/:id',
-        pathMatch: 'full',
-      },
-      {
         path: 'broadcasts',
         redirectTo: 'study',
         pathMatch: 'full',
       },
-      {
-        path: 'my-events',
-        canActivate: [adminGuard],
-        loadChildren: () =>
-          import('./features/tournaments/my-tournaments/my-tournaments.routes').then(
-            (m) => m.MY_TOURNAMENTS_ROUTES,
-          ),
-        title: 'My Events',
-      },
-      {
-        path: 'my-arena',
-        redirectTo: 'my-events',
-        pathMatch: 'full',
-      },
-      {
-        path: 'play',
-        redirectTo: 'study',
-        pathMatch: 'full',
-      },
-      {
-        path: 'game/:gameId',
-        loadComponent: () =>
-          import('./features/game/game.component').then((m) => m.GameComponent),
-        canActivate: [authGuard],
-        title: 'Game',
-        data: { description: 'Play a live chess game on vonchess.' },
-        resolve: { seo: seoResolver },
-      },
-      {
-        path: 'play/:gameId',
-        redirectTo: 'game/:gameId',
-        pathMatch: 'full',
-      },
-      {
-        path: 'play-computer',
-        redirectTo: 'study',
-        pathMatch: 'full',
-      },
-
-
     ],
   },
 ];

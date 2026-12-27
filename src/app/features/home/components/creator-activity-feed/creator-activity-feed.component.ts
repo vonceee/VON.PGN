@@ -55,7 +55,7 @@ export class CreatorActivityFeedComponent implements OnInit {
   }
 
   parseTitle(title: string): { prefix: string; highlight: string } {
-    const prefixes = ['Created study: ', 'Scheduled tournament: '];
+    const prefixes = ['Created study: '];
     for (const prefix of prefixes) {
       if (title.startsWith(prefix)) {
         return {

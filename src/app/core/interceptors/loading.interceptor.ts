@@ -17,7 +17,7 @@ export const loadingInterceptor: HttpInterceptorFn = (req, next) => {
     return next(cleanReq);
   }
 
-  const bypassUrls = ['/tv', '/game/active', '/ping'];
+  const bypassUrls = ['/ping'];
   const shouldBypass =
     bypassUrls.some(url => req.url.endsWith(url)) ||
     (req.method === 'PUT' && req.url.includes('/chapters/'));

@@ -6,7 +6,7 @@ import { environment } from '../../../environments/environment';
 
 export interface ActivityItem {
   id: string | number;
-  type: 'study' | 'tournament';
+  type: 'study';
   title: string;
   route: string[];
   created_at: string;

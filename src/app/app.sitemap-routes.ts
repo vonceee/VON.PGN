@@ -7,8 +7,6 @@ export interface SitemapRoute {
 export const SITEMAP_ROUTES: SitemapRoute[] = [
   { path: '', priority: 1.0, changefreq: 'daily' },
   { path: 'tactics', priority: 0.9, changefreq: 'daily' },
-  { path: 'events', priority: 0.9, changefreq: 'daily' },
-  { path: 'academy', priority: 0.8, changefreq: 'weekly' },
   { path: 'documentation', priority: 0.6, changefreq: 'weekly' },
   { path: 'whats-new', priority: 0.6, changefreq: 'weekly' },
   { path: 'contact', priority: 0.5, changefreq: 'monthly' },

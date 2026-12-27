@@ -2,7 +2,6 @@ import { Component, signal, inject, effect } from '@angular/core';
 import { RouterOutlet, Router, NavigationStart, NavigationEnd, NavigationCancel, NavigationError } from '@angular/router';
 import { ToastComponent, DatabaseOfflineOverlayComponent } from '@shared/feedback';
 import { AuthService } from './core/services/auth.service';
-import { GameService } from './core/services/game.service';
 import { LoadingService } from './core/services/loading.service';
 import { DatabaseStatusService } from './core/services/database-status.service';
 import { MobileDeviceService } from './core/services/mobile-device.service';
@@ -19,7 +18,6 @@ import { environment } from '../environments/environment';
 })
 export class App {
   private authService = inject(AuthService);
-  private gameService = inject(GameService);
   protected loadingService = inject(LoadingService);
   protected databaseStatusService = inject(DatabaseStatusService);
   private mobileDeviceService = inject(MobileDeviceService);

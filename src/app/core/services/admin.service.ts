@@ -11,28 +11,6 @@ export class AdminService {
   private http = inject(HttpClient);
   private apiUrl = environment.apiUrl + '/admin';
 
-  // Tournaments
-  getTournaments(): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/tournaments`);
-  }
-
-  getTournament(id: string): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/tournaments/${id}`);
-  }
-
-  createTournament(data: any): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/tournaments`, data);
-  }
-
-  updateTournament(id: string, data: any): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/tournaments/${id}`, data);
-  }
-
-  deleteTournament(id: string): Observable<any> {
-    return this.http.delete<any>(`${this.apiUrl}/tournaments/${id}`);
-  }
-
-
   getUsers(params: any = {}): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/users`, { params });
   }

@@ -7,7 +7,6 @@ import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import {
   heroUsers,
   heroBookOpen,
-  heroTrophy,
   heroArrowRight,
   heroSparkles,
 } from '@ng-icons/heroicons/outline';
@@ -15,7 +14,7 @@ import { CreatorActivityFeedComponent } from '../creator-activity-feed/creator-a
 
 /**
  * Dedicated Community Pulse & Live Creator Activity Section.
- * Showcases live studies and tournaments without obstructing the hero 3D scene.
+ * Showcases live studies without obstructing the hero 3D scene.
  */
 @Component({
   selector: 'app-community-pulse',
@@ -29,7 +28,6 @@ import { CreatorActivityFeedComponent } from '../creator-activity-feed/creator-a
     provideIcons({
       heroUsers,
       heroBookOpen,
-      heroTrophy,
       heroArrowRight,
       heroSparkles,
     }),
@@ -45,7 +43,7 @@ import { CreatorActivityFeedComponent } from '../creator-activity-feed/creator-a
           <span class="font-semibold text-blue-600">Creator Activity</span>
         </h2>
         <p class="text-slate-500 text-sm sm:text-base leading-relaxed">
-          Discover newly published opening studies and upcoming tournaments scheduled across the VON.CHESS creator community.
+          Discover newly published opening studies and annotated games across the VON.CHESS creator community.
         </p>
       </div>
 
@@ -84,28 +82,7 @@ import { CreatorActivityFeedComponent } from '../creator-activity-feed/creator-a
             </a>
           </div>
 
-          <!-- Card 2: Host Tournament -->
-          <div class="p-6 rounded-3xl bg-white/90 border border-slate-200/90 shadow-xs hover:border-blue-300 hover:shadow-md transition-all">
-            <div class="flex items-center gap-3 mb-3">
-              <div class="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center">
-                <ng-icon name="heroTrophy" size="1.3rem"></ng-icon>
-              </div>
-              <div>
-                <h3 class="font-medium text-slate-900 text-base">Host Swiss & Arenas</h3>
-                <div class="text-xs text-purple-600">Club Organizer</div>
-              </div>
-            </div>
-            <p class="text-xs text-slate-500 leading-relaxed mb-4">
-              Organize rated blitz tournaments, team battles, and broadcast Swiss matches with automated pairings.
-            </p>
-            <a routerLink="/events"
-              class="inline-flex items-center gap-2 text-xs font-medium text-purple-600 hover:text-purple-700">
-              <span>Schedule tournament</span>
-              <ng-icon name="heroArrowRight" size="0.9rem"></ng-icon>
-            </a>
-          </div>
-
-          <!-- Card 3: Open Source -->
+          <!-- Card 2: Open Source -->
           <div class="p-6 rounded-3xl from-slate-900 to-slate-800 text-white shadow-md">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-semibold text-blue-400">100% Free & Open</span>

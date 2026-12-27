@@ -4,7 +4,6 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UserService, UserSearchResult } from '../../../../core/services/user.service';
 import { AuthService } from '../../../../core/services/auth.service';
-import { GameService } from '../../../../core/services/game.service';
 
 import { NotificationService } from '../../../../core/services/notification.service';
 import { environment } from 'environments/environment';
@@ -89,7 +88,6 @@ import {
 export class Header implements OnInit, OnDestroy {
   userService = inject(UserService);
   authService = inject(AuthService);
-  gameService = inject(GameService);
 
   notificationService = inject(NotificationService);
   private router = inject(Router);
@@ -246,14 +244,6 @@ export class Header implements OnInit, OnDestroy {
     ) {
       this.isSearchOpen.set(false);
     }
-  }
-
-  getConnectionStatus(): string {
-    return this.gameService.isConnected() ? 'Connected' : 'Offline';
-  }
-
-  getConnectionColor(): string {
-    return this.gameService.isConnected() ? '#22c55e' : '#ef4444';
   }
 
   getPingColor(): string {

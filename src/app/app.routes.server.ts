@@ -6,29 +6,9 @@ export const serverRoutes: ServerRoute[] = [
     path: 'user/:id',
     renderMode: RenderMode.Server,
   },
-  {
-    path: 'events/:id',
-    renderMode: RenderMode.Server,
-  },
-  {
-    path: 'my-events/:tournamentId',
-    renderMode: RenderMode.Server,
-  },
-  {
-    path: 'events/:id/arena',
-    renderMode: RenderMode.Server,
-  },
   // Auth-required routes — server-rendered (no session during prerender)
   {
     path: 'profile',
-    renderMode: RenderMode.Server,
-  },
-  {
-    path: 'my-events',
-    renderMode: RenderMode.Server,
-  },
-  {
-    path: 'my-arena',
     renderMode: RenderMode.Server,
   },
   // Admin routes — always server-rendered (require auth)

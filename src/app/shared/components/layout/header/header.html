@@ -58,30 +58,6 @@
         </a>
       </div>
     </div>
-
-    <!-- More Dropdown -->
-    <div class="group relative" routerLinkActive #moreActive="routerLinkActive"
-      [routerLinkActiveOptions]="{ exact: true }">
-      <a [class.bg-slate-200]="moreActive.isActive"
-        class="relative flex items-center gap-1.5 cursor-pointer text-sm/6 lg:text-base px-3 py-1 rounded-full hover:bg-slate-200 transition-colors after:content-[''] after:absolute after:-bottom-3 after:inset-x-0 after:h-3 after:z-10">
-        <span>More</span>
-        <ng-icon name="heroChevronDown"
-          class="w-3.5 h-3.5 text-gray-500/70 group-hover:rotate-180 transition-transform duration-200"></ng-icon>
-      </a>
-      <div
-        class="absolute top-full left-0 min-w-48 bg-white text-slate-800 border border-slate-200 rounded-none py-1 mt-2 pointer-events-none opacity-0 invisible group-hover:pointer-events-auto group-hover:opacity-100 group-hover:visible z-50 flex flex-col shadow-lg">
-        <a routerLink="/academy" routerLinkActive="bg-blue-50/60 text-blue-600 font-semibold"
-          [routerLinkActiveOptions]="{ exact: true }"
-          class="px-4 py-2 hover:bg-slate-100 text-slate-700 hover:text-slate-900 flex items-center group/item transition-colors">
-          <span class="text-sm font-medium">Academy</span>
-        </a>
-        <a routerLink="/events" routerLinkActive="bg-blue-50/60 text-blue-600 font-semibold"
-          [routerLinkActiveOptions]="{ exact: true }"
-          class="px-4 py-2 hover:bg-slate-100 text-slate-700 hover:text-slate-900 flex items-center group/item transition-colors">
-          <span class="text-sm font-medium">Events</span>
-        </a>
-      </div>
-    </div>
     }
 
 
@@ -177,13 +153,6 @@
           class="px-4 py-2 hover:bg-slate-100 text-slate-700 hover:text-slate-900 flex items-center group/item transition-colors">
           <span class="text-sm font-medium">Profile</span>
         </a>
-
-        @if (userService.currentUser()?.is_admin || authService.currentUser()?.is_admin) {
-        <a routerLink="/my-events" (click)="toggleProfileDropdown()"
-          class="px-4 py-2 hover:bg-slate-100 text-slate-700 hover:text-slate-900 flex items-center group/item transition-colors">
-          <span class="text-sm font-medium">My Tournaments</span>
-        </a>
-        }
 
         @if (userService.currentUser()?.is_admin || authService.currentUser()?.is_admin) {
         <a routerLink="/admin" (click)="toggleProfileDropdown()"

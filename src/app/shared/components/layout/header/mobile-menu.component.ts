@@ -85,16 +85,6 @@ import { Router } from '@angular/router';
           @if (userService.currentUser()?.is_admin || authService.currentUser()?.is_admin) {
             <div class="flex flex-col gap-1">
               <a
-                routerLink="/my-events"
-                routerLinkActive="bg-slate-200 text-blue-600 font-semibold"
-                [routerLinkActiveOptions]="{ exact: true }"
-                (click)="close.emit()"
-                class="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-gray-500 hover:text-slate-900 hover:bg-slate-200 transition-all duration-200"
-              >
-                My Tournaments
-              </a>
-
-              <a
                 routerLink="/admin"
                 routerLinkActive="bg-slate-200 text-blue-600 font-semibold"
                 [routerLinkActiveOptions]="{ exact: true }"
@@ -183,18 +173,6 @@ export class MobileMenuComponent {
       links: [
         { path: '/tactics', label: 'Tactics' },
         { path: '/study/drills', label: 'Opening drills' },
-      ],
-    },
-    {
-      title: 'Academy',
-      links: [
-        { path: '/academy', label: 'Academy' },
-      ],
-    },
-    {
-      title: 'Events',
-      links: [
-        { path: '/events', label: 'Tournaments' },
       ],
     },
     {

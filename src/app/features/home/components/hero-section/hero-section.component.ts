@@ -1,9 +1,7 @@
 import {
   Component,
   ChangeDetectionStrategy,
-  inject,
 } from '@angular/core';
-import { PresenceService } from '../../../../core/services/presence.service';
 
 @Component({
   selector: 'app-hero-section',
@@ -41,7 +39,5 @@ import { PresenceService } from '../../../../core/services/presence.service';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HeroSectionComponent {
-  public readonly presenceService = inject(PresenceService);
-}
+export class HeroSectionComponent {}
 
